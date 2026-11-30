@@ -200,6 +200,8 @@ b{color:var(--ink)}
 #notif b{display:flex;justify-content:center;align-items:center;gap:7px;font:800 11px var(--body);letter-spacing:.16em;color:#9fc0ff}
 #notif b i{width:8px;height:8px;border-radius:50%;background:#ff3b3b;animation:blink2 .5s infinite}
 #nS{display:block;margin-top:2px;font:400 24px/1.1 var(--display);color:#fff;letter-spacing:.02em}
+.touch #ammo{position:fixed;right:max(14px,var(--sr));top:calc(124px + var(--st));font-size:19px}
+.touch:not(.rot) #ammo{top:calc(118px + var(--st))}
 </style>
 
 <canvas id="c"></canvas>
@@ -2047,6 +2049,16 @@ function sampleClip(m,A,t,w,filter){const f=t*A.fps,i0=Math.floor(f)%A.n,i1=(i0+
   for(const k in A.q){if(filter&&!filter(k))continue;const b=m.B[k];if(!b)continue;QA.fromArray(A.q[k],i0*4);QB.fromArray(A.q[k],i1*4);QA.slerp(QB,a);b.quaternion.slerp(QA,w);}
   return A.hy?A.hy[i0]+(A.hy[i1]-A.hy[i0])*a:0;}
 // state machine -> clip; aiming while walking layers the walk on the legs and the aim on the torso
+
+const HR_A=new T.Vector3(),HR_B=new T.Vector3(),HR_M=new T.Matrix4(),HR_Y=new T.Vector3(),HR_Z=new T.Vector3();
+function handRifle(m){if(!RIFLE||!m.B)return;const spine=m.B.spine;
+  if(!WPN.drawn||PL.car){if(RIFLE.parent!==spine)spine.add(RIFLE);return;}
+  m.g.updateMatrixWorld(true);m.B.elbow_R.localToWorld(HR_A.set(0,-.29,.02));m.B.elbow_L.localToWorld(HR_B.set(0,-.28,.02));
+  const d=HR_B.clone().sub(HR_A),L=d.length();if(L<.12){if(RIFLE.parent!==spine)spine.add(RIFLE);return;}
+  if(RIFLE.parent!==scene)scene.add(RIFLE);d.divideScalar(L);
+  HR_Y.set(0,1,0).addScaledVector(d,-d.y).normalize();HR_Z.crossVectors(d,HR_Y);HR_M.makeBasis(d,HR_Y,HR_Z);
+  RIFLE.quaternion.setFromRotationMatrix(HR_M);RIFLE.position.copy(HR_A).addScaledVector(d,-.03).addScaledVector(HR_Y,.02);
+  RIFLE.scale.setScalar(.85);if(WPN.kind==='pis')RIFLE.scale.x*=.42;}
 function clipPose(m,dt){if(!m.B)return;const fwd=PL.vx*Math.sin(PL.face)+PL.vz*Math.cos(PL.face);let st,up=null;
   if(PL.prone)st=PL.moving?(fwd<-.1?'crawlback':'crawl'):'prone';
   else if(PL.crouchK>.5)st=PL.moving?'crouchwalk':'crouch';
@@ -2061,10 +2073,12 @@ function clipPose(m,dt){if(!m.B)return;const fwd=PL.vx*Math.sin(PL.face)+PL.vz*M
   else hy=sampleClip(m,A,t,CLIPW);
   m.B.hips.position.y+=hy*CLIPW;
   if(st==='prone'||st==='crawl'||st==='crawlback'){const pk=PL.proneK,bk=pk*.85*CLIPW;   // the clip lies the body down itself: undo the procedural tilt
-    m.g.rotation.x=pk*1.565*(1-CLIPW);m.g.position.x+=Math.sin(PL.face)*bk;m.g.position.z+=Math.cos(PL.face)*bk;m.g.position.y-=pk*.14*CLIPW;return;}
+    m.g.rotation.x=pk*1.565*(1-CLIPW);m.g.position.x+=Math.sin(PL.face)*bk;m.g.position.z+=Math.cos(PL.face)*bk;m.g.position.y-=pk*.14*CLIPW;}
   if(st==='crouch'||st==='crouchwalk')m.g.position.y+=PL.crouchK*.27*CLIPW;
-  m.g.updateMatrixWorld(true);let lo=1e9;for(const k of ['knee_R','knee_L']){const b=m.B[k];V3c.set(0,-.05,.06);b.localToWorld(V3c);lo=Math.min(lo,V3c.y);V3c.set(0,-.47,0);b.localToWorld(V3c);lo=Math.min(lo,V3c.y);}
-  m.g.position.y+=(PL.y-lo)*CLIPW;m.blob.position.y-=(PL.y-lo)*CLIPW;}
+  // ground contact: lowest of knees, soles, hands, chest and head rests on the ground
+  m.g.updateMatrixWorld(true);let lo=1e9;const pt=(k,x,y,z)=>{V3c.set(x,y,z);m.B[k].localToWorld(V3c);if(V3c.y<lo)lo=V3c.y;};
+  pt('knee_R',0,-.05,.06);pt('knee_L',0,-.05,.06);pt('knee_R',0,-.47,0);pt('knee_L',0,-.47,0);pt('elbow_R',0,-.3,0);pt('elbow_L',0,-.3,0);pt('spine',0,.35,.14);pt('head',0,.12,.1);
+  m.g.position.y+=(PL.y+.02-lo)*CLIPW;m.blob.position.y-=(PL.y+.02-lo)*CLIPW;}
 
 function initWeapon(){
   const rf=new Bld(),gun=lin('#18181a');pbox(rf,-.25,-.035,-.028,.25,.035,.028,gun);pbox(rf,0,-.16,-.022,.05,-.035,.022,gun);
@@ -2154,7 +2168,7 @@ function combatUpdate(dt){WPN.cd-=dt;WPN.fireT-=dt;
   if(WPN.reloadT>0){WPN.reloadT-=dt;if(WPN.reloadT<=0){const n=Math.min(WPN.magMax-WPN.mag,WPN.res);WPN.mag+=n;WPN.res-=n;blip(900,.05,.05);}}
   if(WPN.fire&&WPN.drawn&&WPN.reloadT<=0&&WPN.cd<=0){if(WPN.mag>0)shoot();else{reload();WPN.cd=.3;}}
   WPN.spread=Math.max(0,WPN.spread-dt*.2);
-  if(RIFLE){RIFLE.visible=!PL.car;poseRifle(dt);if(WPN.kind==='pis')RIFLE.scale.x*=.42;}
+  if(RIFLE){RIFLE.visible=!PL.car;if(RIFLE.parent!==scene)poseRifle(dt);if(WPN.kind==='pis')RIFLE.scale.x*=.42;}
   WPN.flashT-=dt;if(FLASH&&WPN.flashT<=0){FLASH.visible=false;FLASHL.intensity=0;}
   TRACT-=dt;if(TRACER&&TRACT<=0)TRACER.visible=false;SPARKT-=dt;if(SPARK&&SPARKT<=0)SPARK.visible=false;
   // what is under the crosshair (for the red reticle)
@@ -2182,7 +2196,7 @@ function plVisual(dt){const m=PL.m,k=Math.min(1,dt*10);
     m.arms[0].rotation.x=rx+H*.15*(1-pk);m.arms[0].rotation.z=.12+H*.1;m.elbows[0].rotation.x=(-1.05+.2*a)*(1-H*.55);
     m.arms[1].rotation.x=lx+H*.1*(1-pk);m.arms[1].rotation.z=-.42*(1-pk)-.2*pk-H*.12;m.elbows[1].rotation.x=-.45*(1-H*.5);
     if(pk<.5)m.body.rotation.x+=-pitch*.55*a;}
-  clipPose(m,dt);}                                // aim up/down with the torso
+  clipPose(m,dt);handRifle(m);}                                // aim up/down with the torso
 
 /* =====================================================================
    MODULE: AMBIENT SOUND — city hum, horns, roosters, chatter, motos, footsteps
