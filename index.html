@@ -2056,6 +2056,8 @@ function handRifle(m){if(!RIFLE||!m.B)return;const spine=m.B.spine;
   m.g.updateMatrixWorld(true);m.B.elbow_R.localToWorld(HR_A.set(0,-.29,.02));m.B.elbow_L.localToWorld(HR_B.set(0,-.28,.02));
   const d=HR_B.clone().sub(HR_A),L=d.length();if(L<.12){if(RIFLE.parent!==spine)spine.add(RIFLE);return;}
   if(RIFLE.parent!==scene)scene.add(RIFLE);d.divideScalar(L);
+  if(WPN.aimK>.3||WPN.fireT>0){cam.getWorldDirection(HR_Z);d.lerp(HR_Z,Math.max(WPN.aimK,WPN.fireT>0?1:0)).normalize();}   // aiming: barrel points at the crosshair
+  else{d.y=Math.max(-.45,Math.min(.25,d.y));d.normalize();}                                                                    // carrying: keep the muzzle off the ground
   HR_Y.set(0,1,0).addScaledVector(d,-d.y).normalize();HR_Z.crossVectors(d,HR_Y);HR_M.makeBasis(d,HR_Y,HR_Z);
   RIFLE.quaternion.setFromRotationMatrix(HR_M);RIFLE.position.copy(HR_A).addScaledVector(d,-.03).addScaledVector(HR_Y,.02);
   RIFLE.scale.setScalar(.85);if(WPN.kind==='pis')RIFLE.scale.x*=.42;}
@@ -2063,13 +2065,13 @@ function clipPose(m,dt){if(!m.B)return;const fwd=PL.vx*Math.sin(PL.face)+PL.vz*M
   if(PL.prone)st=PL.moving?(fwd<-.1?'crawlback':'crawl'):'prone';
   else if(PL.crouchK>.5)st=PL.moving?'crouchwalk':'crouch';
   else if(WPN.reloadT>0&&WPN.drawn)st='reload';
-  else if(WPN.drawn&&(WPN.aimK>.5||WPN.fireT>.3)){up=WPN.fireT>.3&&CLIPS.fire?'fire':'aim';st=PL.moving?'walk':up;}
+  else if(WPN.drawn&&(WPN.aimK>.5||WPN.fireT>.3)){up=WPN.fireT>.3&&CLIPS.fire?'fire':'aim';st=PL.moving?'walk':'aim';}   // legs: walk/aim, torso: aim/fire
   else st=PL.moving?(PL.run?'run':'walk'):'idle';
   const key=st+(up||'');if(key!==CLIPN){CLIPN=key;CLIPW=0;}
   const A=CLIPS[st];if(!A||PL.airK>.3)return;CLIPW+=(1-CLIPW)*Math.min(1,dt*7);
   let t;if(st==='reload')t=Math.min(.999,(1.7-WPN.reloadT)/1.7)*A.dur;
   else{const sp=st==='walk'||st==='run'?Math.max(.6,PL.speed/(st==='run'?6:3)):st==='crawl'||st==='crawlback'?Math.max(.5,PL.speed/.85):st==='crouchwalk'?Math.max(.6,PL.speed/1.6):1;CLIPT0+=dt*sp;t=CLIPT0%A.dur;}
-  let hy;if(up&&st==='walk'&&CLIPS[up]){hy=sampleClip(m,A,t,CLIPW,k=>LEGS.has(k));sampleClip(m,CLIPS[up],(performance.now()/1000)%CLIPS[up].dur,CLIPW,k=>!LEGS.has(k));}
+  let hy;if(up&&CLIPS[up]&&up!==st){hy=sampleClip(m,A,t,CLIPW,k=>LEGS.has(k));sampleClip(m,CLIPS[up],(performance.now()/1000)%CLIPS[up].dur,CLIPW,k=>!LEGS.has(k));}
   else hy=sampleClip(m,A,t,CLIPW);
   m.B.hips.position.y+=hy*CLIPW;
   if(st==='prone'||st==='crawl'||st==='crawlback'){const pk=PL.proneK,bk=pk*.85*CLIPW;   // the clip lies the body down itself: undo the procedural tilt
