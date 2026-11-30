@@ -1243,18 +1243,31 @@ function wheelBld(r,w,rimHex,style){const b=new Bld(),N=24,hw=w/2,rr=r*.66,T1=li
 KIT.mrap=Object.assign({},KIT.tan,{type:'mrap',L:6.2,W:2.55,cr:1.32,offs:[-2,0,2],wbase:3.9,camD:10.5,maxV:27,mass:3.2,paint:'#1b1c1e'});
 {const lr=new T.BoxGeometry(.5,.13,.28);lr.translate(-.28,3.27,.9);const lb=new T.BoxGeometry(.5,.13,.28);lb.translate(.28,3.27,.9);KIT.mrap.lr=lr;KIT.mrap.lb=lb;}
 const GLB={};
-function bakeModel(root){root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),groups=new Map(),tmp=new T.Matrix4(),nm=new T.Matrix3(),v=new T.Vector3();
-  root.traverse(o=>{if(!o.isMesh||!o.material||o.material.name==='interior')return;const g=o.geometry,pa=g.attributes.position,na=g.attributes.normal,ua=g.attributes.uv,idx=g.index;
+/* bake a GLB into a few merged meshes per material. Doors (nodes "door_XX_axis") are baked separately
+   under their own pivot so they can swing open; interior (seats, dashboard, wheel) is kept so it shows through the glass. */
+function bakeInto(root,inv,filter){const groups=new Map(),tmp=new T.Matrix4(),nm=new T.Matrix3(),v=new T.Vector3();
+  root.traverse(o=>{if(!o.isMesh||!o.material||!filter(o))return;const g=o.geometry,pa=g.attributes.position,na=g.attributes.normal,ua=g.attributes.uv,idx=g.index;
     tmp.multiplyMatrices(inv,o.matrixWorld);nm.getNormalMatrix(tmp);let e=groups.get(o.material);if(!e)groups.set(o.material,e={p:[],n:[],u:[]});
     const n=idx?idx.count:pa.count;for(let k=0;k<n;k++){const i=idx?idx.getX(k):k;v.fromBufferAttribute(pa,i).applyMatrix4(tmp);e.p.push(v.x,v.y,v.z);
       if(na){v.fromBufferAttribute(na,i).applyMatrix3(nm).normalize();e.n.push(v.x,v.y,v.z);}else e.n.push(0,1,0);
       if(ua)e.u.push(ua.getX(i),ua.getY(i));else e.u.push(0,0);}});
   const out=new T.Group();for(const [mat,e] of groups){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(e.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(e.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(e.u,2));g.computeBoundingSphere();
-    if(ENV){mat.envMap=ENV;mat.envMapIntensity=.9;}mat.needsUpdate=true;const m=new T.Mesh(g,mat);m.castShadow=true;out.add(m);}
+    if(ENV){mat.envMap=ENV;mat.envMapIntensity=.9;}if(/window|glass/i.test(mat.name||'')){mat.transparent=true;mat.opacity=.45;mat.depthWrite=false;}
+    mat.needsUpdate=true;const m=new T.Mesh(g,mat);m.castShadow=!mat.transparent;out.add(m);}
+  return out;}
+function bakeModel(root){root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(root.matrixWorld).invert(),doors=[];
+  root.traverse(o=>{if(/^door_[FR][LR]_axis$/i.test(o.name))doors.push(o);});
+  const owner=o=>{for(let p=o;p;p=p.parent)if(doors.includes(p))return p;return null;};
+  const out=bakeInto(root,inv,o=>!owner(o));
+  for(const d of doors){const w=new T.Vector3();d.getWorldPosition(w);w.applyMatrix4(inv);const piv=new T.Group();piv.name=d.name.replace(/_axis$/i,'');piv.position.copy(w);
+    piv.add(bakeInto(root,new T.Matrix4().makeTranslation(-w.x,-w.y,-w.z).multiply(inv),o=>owner(o)===d));out.add(piv);}
   return out;}
 let GLBSTATE='ap chaje';function loadGLB(type,url){if(!T.GLTFLoader){GLBSTATE='erè';return;}try{new T.GLTFLoader().load(url,gl=>{GLBSTATE='pare';const model=bakeModel(gl.scene),box=new T.Box3().setFromObject(model),size=box.getSize(new T.Vector3()),k=KIT[type].L/size.z;
     model.scale.setScalar(k);model.position.set(-(box.min.x+box.max.x)/2*k,-box.min.y*k,-(box.min.z+box.max.z)/2*k);GLB[type]=model;for(const c of cars)if(c.type===type)applyGLB(c);if(SHOW)setShowName();if(started)toast('Blende 3D a chaje!',2);},xhr=>{if(xhr&&xhr.total){GLBSTATE='ap chaje '+Math.round(xhr.loaded/xhr.total*100)+'%';if(SHOW)setShowName();}},()=>{GLBSTATE='erè';if(SHOW)setShowName();});}catch(e){GLBSTATE='erè';}}
-function applyGLB(c){const src=GLB[c.type];if(!src||c.glb)return;for(const ch of c.g.children)if(ch!==c.blob&&ch!==c.lr&&ch!==c.lb)ch.visible=false;c.glb=src.clone();c.g.add(c.glb);}
+function applyGLB(c){const src=GLB[c.type];if(!src||c.glb)return;for(const ch of c.g.children)if(ch!==c.blob&&ch!==c.lr&&ch!==c.lb)ch.visible=false;c.glb=src.clone();c.g.add(c.glb);
+  // driver door = the front door on the car's left (+x) side
+  c.g.updateMatrixWorld(true);let best=null;for(const n of ['door_FL','door_FR']){const d=c.glb.getObjectByName(n);if(!d)continue;const p=new T.Vector3();d.getWorldPosition(p);c.g.worldToLocal(p);if(p.x>0)best=d;}
+  if(best){c.door=best;c.doorA=0;c.doorOpen=false;}}
 const SEDAN_C=['#b8252c','#1f2f44','#e9ecef','#8a9096','#2763a8','#15806b','#c9561b','#5d3a7a','#d9b13a','#e9ecef'];
 const SUV_C=['#141516','#141516','#e8e8e8','#9aa1a8','#2a2d31','#5a1d1d'];
 const TAP_C=['#e4382f','#1d74c9','#f2b81f','#16a35a','#ff6a13','#8a2bd1'];
