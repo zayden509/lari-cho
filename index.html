@@ -1272,7 +1272,8 @@ function addCabin(c){if(c.type==='mrap'||c.cabin)return;const K=c.K,C=cabinOf(K)
   const bodyMat=c.g.children[0].material,dl=Math.min(1.1,K.L*.24),hz=C.sz+.55,pv=new T.Group();pv.position.set(C.side+.015,0,hz);
   const pan=new T.Mesh(new T.BoxGeometry(.05,C.belt-C.fy,dl),bodyMat);pan.position.set(0,(C.fy+C.belt)/2,-dl/2);pan.castShadow=true;
   const win=new T.Mesh(new T.BoxGeometry(.03,Math.max(.1,C.top-C.belt),dl*.92),GLASSM);win.position.set(0,(C.belt+C.top)/2,-dl/2);
-  pv.add(pan,win);c.g.add(pv);c.door=pv;c.doorA=0;c.doorOpen=false;c.cabin=m;}
+  pv.add(pan,win);c.cabin=m;   // fake swinging panel disabled: needs a car model with a real door opening
+  if(K.realDoor){c.g.add(pv);c.door=pv;c.doorA=0;c.doorOpen=false;}}
 function mkCar(type,col){const K=KIT[type],g=new T.Group();
   const body=new T.Mesh(K.body,paint(col,K.matte));body.castShadow=true;g.add(body,new T.Mesh(K.glass,GLASSM),new T.Mesh(K.det,DETM));
   if(K.canopy){const m=new T.Mesh(K.canopy,pick(CANOPYM));m.castShadow=true;g.add(m);}
