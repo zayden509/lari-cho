@@ -1633,7 +1633,7 @@ function playerUpdate(dt){
   if(crouchQ){crouchQ=false;if(PL.grounded){if(PL.prone){PL.prone=false;PL.crouch=true;}else PL.crouch=!PL.crouch;blip(PL.crouch?420:560,.035,.05);}}
   if(proneQ){proneQ=false;if(PL.grounded){PL.prone=!PL.prone;if(PL.prone)PL.crouch=false;blip(PL.prone?300:560,.04,.06);thud(.08,1.2);}}   // kouche atè
   if(PL.tired&&PL.stam>LOCO.stMin)PL.tired=false;
-  const wantRun=(K.shift||K.runBtn||hyp(jx,jy)>.9)&&im>.3&&!WPN.aim,run=wantRun&&!PL.tired&&PL.stam>0;
+  const wantRun=(K.shift||K.runBtn||(moveT&&hyp(jx,jy)>.9&&!PL.prone))&&im>.3&&!WPN.aim,run=wantRun&&!PL.tired&&PL.stam>0;
   if(run){PL.crouch=false;PL.prone=false;}
   const top=(PL.prone?.85:PL.crouch?LOCO.crouch:run?(PL.inside?LOCO.indoorSprint:LOCO.sprint):LOCO.walk*Math.min(1,im*1.15))*(WPN.aimK>.5?.6:1);
   const landK=PL.land>0?.45:1,tvx=dirX*top*landK,tvz=dirZ*top*landK;
@@ -1916,8 +1916,8 @@ function animFull(R,sw,air,amp,ck,x){air=+air||0;ck=ck||0;x=x||{};const g=1-air,
   elbows[0].rotation.x=elbows[1].rotation.x=-.2-amp*.75-ck*.5-air*.35;
   body.rotation.set(lean+ck*.2+land*.18,-a*.14,sw*.025*amp*g);body.position.y=.92+g*Math.abs(sw)*.03*amp;
   R.chest.scale.set(1+br*.006,1,1+br*.012);}
-let HERO=null;
-function loadHero(){if(!T.GLTFLoader)return;new T.GLTFLoader().load('modeles/polis.json',gl=>{try{
+let HERO=null,HEROP=0;   // HEROP: hero download progress 0..1 (1 = ready or failed)
+function loadHero(){if(!T.GLTFLoader)return;new T.GLTFLoader().load('modeles/polis.json',gl=>{HEROP=1;try{
   const root=gl.scene,B={};root.traverse(o=>{if(o.isBone)B[o.name]=o;if(o.isMesh){o.castShadow=true;o.frustumCulled=false;
     if(o.material){o.material.envMap=ENV;o.material.envMapIntensity=.55;if(o.material.map)o.material.map.anisotropy=4;}}});
   if(!B.hips||!B.spine)return;
@@ -1927,7 +1927,7 @@ function loadHero(){if(!T.GLTFLoader)return;new T.GLTFLoader().load('modeles/pol
   const R={legs:[B.thigh_R,B.thigh_L],knees:[B.knee_R,B.knee_L],arms:[B.shoulder_R,B.shoulder_L],elbows:[B.elbow_R,B.elbow_L],body,chest:{scale:{set(){}}},ph:Math.random()*9};
   PL.m={g:G,blob:old.blob,legs:R.legs,knees:R.knees,arms:R.arms,elbows:R.elbows,body,anim:(...a)=>animFull(R,...a),hero:true};
   if(RIFLE)B.spine.add(RIFLE);
-  scene.remove(old.g);HERO=PL.m;}catch(e){console.warn('hero',e);}},undefined,e=>console.warn('hero load',e));}
+  scene.remove(old.g);HERO=PL.m;}catch(e){console.warn('hero',e);}},x=>{if(x&&x.total)HEROP=Math.min(.99,x.loaded/x.total);},e=>{HEROP=1;console.warn('hero load',e);});}
 
 function initWeapon(){
   const rf=new Bld(),gun=lin('#18181a');pbox(rf,-.25,-.035,-.028,.25,.035,.028,gun);pbox(rf,0,-.16,-.022,.05,-.035,.022,gun);
@@ -2221,7 +2221,7 @@ function initLoad(){const P=police_b,mx=P.cx-6.6,az=P.apronZ;
   $('lTip').textContent=TIPS[0];$('menu').hidden=true;}
 function loadTick(){if(!LOAD.on)return;if(!LOAD.t0)LOAD.t0=performance.now();   // clock starts at the first rendered frame (after shader warm-up)
   const el=performance.now()-LOAD.t0,pT=Math.min(1,el/LOAD.minT);
-  const m=/(\d+)%/.exec(GLBSTATE),pG=GLBSTATE==='pare'||GLBSTATE==='erè'?1:m?+m[1]/100:0,done=(pG>=1&&pT>=1)||el>Math.max(14000,LOAD.minT);
+  const m=/(\d+)%/.exec(GLBSTATE),pG=((GLBSTATE==='pare'||GLBSTATE==='erè'?1:m?+m[1]/100:0)+HEROP)/2,done=(pG>=1&&pT>=1)||el>Math.max(14000,LOAD.minT);
   LOAD.p=Math.max(LOAD.p,done?1:.35*pT+.65*pG);$('lFill').style.width=(LOAD.p*100).toFixed(1)+'%';
   $('lTxt').textContent=done?'PARE!':'AP CHAJE... '+Math.round(LOAD.p*100)+'%';
   const ti=Math.floor(el/3500)%TIPS.length;if(ti!==LOAD.tip){LOAD.tip=ti;$('lTip').textContent=TIPS[ti];}
