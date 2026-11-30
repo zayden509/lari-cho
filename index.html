@@ -55,7 +55,7 @@ b{color:var(--ink)}
   border:3px solid rgba(20,22,24,.85);box-shadow:0 2px 10px rgba(0,0,0,.4)}
 #toast{position:absolute;left:0;right:0;top:calc(22% + var(--st));text-align:center;padding-inline:16px;
   font:400 clamp(17px,4.4vw,24px)/1.2 var(--display);text-shadow:2px 2px 0 rgba(0,0,0,.65);transition:opacity .3s}
-#big{position:absolute;left:0;right:0;top:38%;text-align:center;font:400 clamp(38px,11vw,72px)/1 var(--display);
+#big{display:none!important;position:absolute;left:0;right:0;top:38%;text-align:center;font:400 clamp(38px,11vw,72px)/1 var(--display);
   color:var(--ink);text-shadow:4px 4px 0 #1f4fa8}
 #spd{position:absolute;left:50%;bottom:calc(14px + var(--sb));transform:translateX(-50%);display:flex;align-items:baseline;gap:4px;
   background:var(--panel);border-radius:5px;padding:4px 12px}
@@ -194,6 +194,12 @@ b{color:var(--ink)}
 #bReload{width:50px;height:50px;right:calc(264px + var(--sr));bottom:calc(36px + var(--sb));font-size:8.5px}
 #bSiren{width:64px;height:64px;right:calc(108px + var(--sr));bottom:calc(22px + var(--sb));font-size:11px}
 #bSiren.on{background:rgba(40,90,255,.88)}
+#notif{position:absolute;left:50%;top:calc(66px + var(--st));transform:translate(-50%,-140%);min-width:min(360px,60%);max-width:70%;padding:9px 16px;border-radius:12px;
+  background:linear-gradient(90deg,rgba(20,40,110,.94),rgba(10,14,22,.94));border-bottom:3px solid #ff3b3b;transition:transform .35s cubic-bezier(.3,1.4,.6,1),opacity .3s;opacity:0;z-index:7;pointer-events:none;text-align:center}
+#notif.on{transform:translate(-50%,0);opacity:1}
+#notif b{display:flex;justify-content:center;align-items:center;gap:7px;font:800 11px var(--body);letter-spacing:.16em;color:#9fc0ff}
+#notif b i{width:8px;height:8px;border-radius:50%;background:#ff3b3b;animation:blink2 .5s infinite}
+#nS{display:block;margin-top:2px;font:400 24px/1.1 var(--display);color:#fff;letter-spacing:.02em}
 </style>
 
 <canvas id="c"></canvas>
@@ -210,6 +216,7 @@ b{color:var(--ink)}
   <div id="where"></div>
   <div id="toast"></div>
   <div id="big"></div>
+  <div id="notif"><b><i></i><span id="nT">SANTRAL</span></b><span id="nS"></span></div>
   <div id="bust"></div>
   <div id="spd" hidden><b id="spdN">0</b><span>km/h</span></div>
   <div id="joy" hidden><div id="knob"></div></div>
@@ -1474,7 +1481,7 @@ function newMission(){if(!started||M)return;const last=newMission.last,type=misN
       const p={b:null,R:{x0:x,z0:z,x1:x+.01,z1:z+.01},s:0,dir:1,spd:0,gang:true,mis:true,post:{x,z},st:'idle',t:1e9,m,x,z,y:.18,vx:0,vz:0,vy:0,face:rnd(0,6.28),walk:0,idle:3,rot:0,hp:60,hostT:0};
       peds.push(p);gs.push(p);}
     M={type,st:'pick',x:a.x,z:a.z,gs,left:3,reward:900,t:200,title:'Entèvansyon',col:'#ff4d4d'};}
-  setMk(M.col);radioSay(type);}
+  setMk(M.col);radioSay(type);notify('NOUVO MISYON',M.title,2.8);}
 function updMission(dt){if(!M)return;const px=PL.car?PL.car.x:PL.x,pz=PL.car?PL.car.z:PL.z;M.t-=dt;
   mk.visible=true;mk.position.set(M.x,0,M.z);arrow.position.y=3+Math.sin(performance.now()/300)*.4;arrow.rotation.y+=dt*2;
   if(M.type==='patwouy'){if(hyp(M.x-px,M.z-pz)<(PL.car?6:3)){M.i++;blip(660,.1);blip(990,.08,.2);if(M.i>=3)return misDone();M.x=M.pts[M.i].x;M.z=M.pts[M.i].z;toast('Pwen '+M.i+'/3 ✓',1.2);}}
@@ -1682,7 +1689,7 @@ function vitals(dt){PL.hurtT+=dt;PL.hitCD-=dt;DMG=Math.max(0,DMG-dt*1.4);
   if(!PL.dead&&PL.hurtT>LOCO.hpDelay&&PL.hp<100)PL.hp=Math.min(100,PL.hp+LOCO.hpRegen*dt);}
 function hurt(n){if(PL.dead||PL.car)return;PL.hp-=n;PL.hurtT=0;DMG=Math.min(1,DMG+n/28);thud(.3,.7);camShake(.3);
   try{navigator.vibrate&&navigator.vibrate(40);}catch(e){}if(PL.hp<=0)wasted();}
-function wasted(){PL.hp=0;PL.dead=true;PL.crouch=false;big('OU BLESE GRAV',2.6);const lost=Math.round(money*.1);money-=lost;
+function wasted(){PL.hp=0;PL.dead=true;PL.crouch=false;notify('ALÈT','Ofisye blese grav',3);const lost=Math.round(money*.1);money-=lost;
   toast('Lopital la pran '+fmt(lost)+' G pou swen yo',3);blip(160,.15,.8);fadeTo(1,.6);
   setTimeout(()=>{for(const c of policeCars())removeCar(c);W.lv=0;W.t=0;
     const pb=blocks.find(b=>b.type==='plaza');PL.x=(pb.x0+pb.x1)/2;PL.z=pb.z0+1.6;PL.y=.18;PL.vx=PL.vz=PL.vy=0;PL.face=Math.PI;yaw=0;pitch=-.2;
@@ -1729,7 +1736,7 @@ function updWanted(dt){W.cd-=dt;const st=$('stars');
   if(bustT>(PL.car?2.6:1.3)){busted();return;}
   if(W.t<=0){W.lv=0;toast('Ou chape anba lapolis!');blip(660,.1,.3);
     for(const c of pcs){if(hyp(c.x-tgt.x,c.z-tgt.z)>45)removeCar(c);else{c.ctrl='none';c.lr.material=LOFF;c.lb.material=LOFF;}}}}
-function busted(){bustT=0;const lost=Math.round(money*.2);money-=lost;big('OU ARETE!',2.6);toast('Lapolis pran '+fmt(lost)+' G nan men w',3);blip(180,.15,.6);
+function busted(){bustT=0;const lost=Math.round(money*.2);money-=lost;notify('LAPOLIS','Ou arete!',3);radioSay('arete');toast('Lapolis pran '+fmt(lost)+' G nan men w',3);blip(180,.15,.6);
   for(const c of policeCars())removeCar(c);W.lv=0;W.t=0;
   if(PL.car){PL.car.ctrl='none';PL.car.v=0;PL.car=null;PL.m.g.visible=true;}
   PL.x=police_b.resp.x;PL.z=police_b.resp.z;PL.y=.18;PL.face=Math.PI;yaw=0;pitch=-.2;PL.vx=PL.vz=0;PL.crouch=false;}
@@ -1858,7 +1865,7 @@ function update(dt){
   // police running people over doesn't happen; traffic and police push peds gently
   for(const c of cars){if(c.ctrl==='player'||Math.abs(c.v)<4)continue;for(const p of peds){if(p.st==='down')continue;if(hyp(p.x-c.x,p.z-c.z)<c.K.L/2+.4){const fx=Math.sin(c.h),fz=Math.cos(c.h),dx=p.x-c.x,dz=p.z-c.z,al=dx*fx+dz*fz,lat=Math.abs(-dx*fz+dz*fx);if(Math.abs(al)<c.K.L/2+.2&&lat<c.K.W/2+.3)knock(p,c);}}}
   for(const p of peds)pedUpdate(p,dt);
-  updWanted(dt);updMission(dt);combatUpdate(dt);ambUpdate(dt);
+  updWanted(dt);updMission(dt);combatUpdate(dt);ambUpdate(dt);dispatchTick(dt);
   gangCD-=dt;ghWarn-=dt;
   if(!PL.car&&GH){let near=0;for(const p of peds)if(p.gang&&(p.st==='walk'||p.st==='idle')&&hyp(p.x-PL.x,p.z-PL.z)<2.4)near++;
     if(near){gangT+=dt;if(gangT>2&&gangCD<=0){const t=Math.min(150,money);money-=t;gangCD=7;gangT=0;toast(t?'Gang lan fouye pòch ou: -'+t+' G':'Gang lan pouse w: "Soti la!"');hurt(6);}}else gangT=Math.max(0,gangT-dt);
@@ -1876,7 +1883,8 @@ function update(dt){
   dragT+=dt;
   // audio
   if(AC&&eng){const t=AC.currentTime;
-    if(PL.car){const v=Math.abs(PL.car.v),[,jy]=stick();eng.o.frequency.setTargetAtTime(42+v*4.2+Math.max(0,jy)*18,t,.05);eng.o2.frequency.setTargetAtTime(21+v*2.1,t,.05);eng.g.gain.setTargetAtTime(.05+Math.min(.05,v*.002),t,.1);}
+    if(PL.car){const v=Math.abs(PL.car.v),[,jy]=stick(),hv=PL.car.type==='mrap'||PL.car.type==='tan'?.62:1;   // heavy armour = low diesel rumble
+      eng.o.frequency.setTargetAtTime((42+v*4.2+Math.max(0,jy)*18)*hv,t,.05);eng.o2.frequency.setTargetAtTime((21+v*2.1)*hv,t,.05);eng.f.frequency.setTargetAtTime(hv<1?300:420,t,.1);eng.g.gain.setTargetAtTime((.05+Math.min(.05,v*.002))*(hv<1?1.5:1),t,.1);}
     else eng.g.gain.setTargetAtTime(0,t,.1);
     horn.g.gain.setTargetAtTime(hornOn&&PL.car?.09:0,t,.01);
     let sd=1e9;for(const c of cars)if(c.ctrl==='police')sd=Math.min(sd,hyp(c.x-cam.position.x,c.z-cam.position.z));if(PL.car&&PL.sirenOn)sd=0;
@@ -1929,6 +1937,25 @@ function loadHero(){if(!T.GLTFLoader)return;new T.GLTFLoader().load('modeles/pol
   if(RIFLE)B.spine.add(RIFLE);
   scene.remove(old.g);HERO=PL.m;}catch(e){console.warn('hero',e);}},x=>{if(x&&x.total)HEROP=Math.min(.99,x.loaded/x.total);},e=>{HEROP=1;console.warn('hero load',e);});}
 
+
+/* ================= TOP NOTIFICATION + DISPATCH CALLS + ARRESTS ================= */
+let notT=null;
+function notify(tag,txt,sec){$('nT').textContent=tag;$('nS').textContent=txt;$('notif').classList.add('on');clearTimeout(notT);notT=setTimeout(()=>$('notif').classList.remove('on'),(sec||2.5)*1000);radioChirp(.7);}
+Object.assign(RADIO_LINES,{
+  arete:'Santral: ofisye, ou anba arestasyon. Remèt zam ou epi swiv lapolis.',
+  sispek:'Santral: sispè a arete. Bon travay, n ap voye yon machin vin chèche l.',
+  alet1:'Atansyon tout inite, nou gen yon alèt nan zòn nan. Rete vijilan.',
+  alet2:'Santral pou tout inite: gen yon aksidan machin sou wout prensipal la. Fè atansyon.',
+  alet3:'Santral: yo siyale moun ame bò mache a. Pa pran risk.',
+  alet4:'Santral pou inite trèz: tout bagay kalm. Kontinye patwouy ou.'});
+let callT=70;
+function dispatchTick(dt){callT-=dt;if(callT<=0){callT=rnd(80,150);if(!RBUSY&&started&&!PL.dead){const id=pick(['alet1','alet2','alet3','alet4']);notify('APÈL RADYO',id==='alet4'?'Tout bagay kalm':'Alèt nan zòn nan',2.5);radioSay(id);}}}
+// a neutralised gang member can be arrested (ARETE): money + radio confirmation
+function addArrest(p){if(p.arrestIt||p.child)return;const it={any:true,get x(){return p.x;},get z(){return p.z;},r:1.8,label:()=>'Arete sispè a',btn:()=>'ARETE',
+  act:()=>{const i=INTER.indexOf(it);if(i>=0)INTER.splice(i,1);p.arrestIt=null;if(p.st!=='down')return;PL.busy=true;PL.crouch=true;thud(.08,2);blip(700,.05,.1);
+    setTimeout(()=>{PL.busy=false;PL.crouch=false;p.t=Math.min(p.t,6);p.cuffed=true;money+=100;notify('ARESTASYON','Sispè arete · +100 G',2.5);radioSay('sispek');},1400);}};
+  p.arrestIt=it;INTER.push(it);setTimeout(()=>{const i=INTER.indexOf(it);if(i>=0)INTER.splice(i,1);p.arrestIt=null;},20000);}
+
 function initWeapon(){
   const rf=new Bld(),gun=lin('#18181a');pbox(rf,-.25,-.035,-.028,.25,.035,.028,gun);pbox(rf,0,-.16,-.022,.05,-.035,.022,gun);
   pbox(rf,-.45,-.06,-.022,-.25,.04,.022,lin('#2a2a2a'));pbox(rf,.25,-.02,-.018,.48,.02,.018,gun);pbox(rf,-.05,.035,-.012,.12,.07,.012,gun);
@@ -1980,7 +2007,7 @@ function tracer(a,b){const pa=TRACER.geometry.attributes.position;pa.setXYZ(0,a.
 function shotPed(p,head,dir){if(p.hp==null)p.hp=p.gang?60:100;p.hp-=head?100:rnd(28,40);thud(.12,1.6);
   if(p.gang)p.hostT=25;else p.fleeT=10;
   if(p.hp<=0){p.st='down';p.t=p.mis?1e9:22;p.vx=dir.x*1.5;p.vz=dir.z*1.5;p.vy=1.2;p.rot=0;
-    if(p.gang){money+=50;toast('Bandi netralize · +50 G',1.3);if(M&&M.type==='entev'&&p.mis)M.left--;}
+    if(p.gang){money+=50;toast('Bandi netralize · +50 G',1.3);addArrest(p);if(M&&M.type==='entev'&&p.mis)M.left--;}
     else{if(W.cd<=0){W.cd=1.5;addWanted(2,'Ou tire sou yon sivil!');}radioSay('sivil');}}
   else if(!p.gang&&W.cd<=0){W.cd=1.5;addWanted(1,'Atansyon moun yo!');}}
 function alertArea(x,z,r){for(const p of peds){if(p.st==='down')continue;const d=hyp(p.x-x,p.z-z);if(d>r)continue;if(p.gang)p.hostT=Math.max(p.hostT||0,15);else p.fleeT=8;}}
