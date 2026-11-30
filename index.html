@@ -2041,13 +2041,30 @@ function addArrest(p){if(p.arrestIt||p.child)return;const it={any:true,get x(){r
    Each file: {fps,n,dur,q:{bone:[x,y,z,w,...]},hy:[...]} — local bone quaternions for the hero rig.
    The current state's clip is sampled, interpolated and slerped over the procedural pose. */
 const CLIPS={},QA=new T.Quaternion(),QB=new T.Quaternion();let CLIPW=0,CLIPN='';
-['idle','walk','run','crouch','aim','fire'].forEach(n=>{try{fetch('modeles/anim_'+n+'.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.q)CLIPS[n]=j;}).catch(()=>{});}catch(e){}});
-function clipPose(m,dt){if(!m.B)return;
-  const st=PL.prone?'':PL.crouchK>.5?'crouch':WPN.aimK>.5?(WPN.fireT>.3&&CLIPS.fire?'fire':'aim'):PL.moving?(PL.run?'run':'walk'):'idle';
-  if(st!==CLIPN){CLIPN=st;CLIPW=0;}const A=CLIPS[st];if(!A||PL.airK>.3)return;CLIPW+=(1-CLIPW)*Math.min(1,dt*7);
-  const sp=st==='walk'||st==='run'?Math.max(.6,PL.speed/(st==='run'?6:3)):1,t=(performance.now()/1000*sp)%A.dur,f=t*A.fps,i0=Math.floor(f)%A.n,i1=(i0+1)%A.n,a=f-Math.floor(f);
-  for(const k in A.q){const b=m.B[k];if(!b)continue;QA.fromArray(A.q[k],i0*4);QB.fromArray(A.q[k],i1*4);QA.slerp(QB,a);b.quaternion.slerp(QA,CLIPW);}
-  if(A.hy)m.B.hips.position.y+=(A.hy[i0]+(A.hy[i1]-A.hy[i0])*a)*CLIPW;}
+['idle','walk','run','crouch','crouchwalk','aim','fire','reload','prone','crawl','crawlback'].forEach(n=>{try{fetch('modeles/anim_'+n+'.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.q)CLIPS[n]=j;}).catch(()=>{});}catch(e){}});
+const LEGS=new Set(['hips','thigh_R','knee_R','thigh_L','knee_L']);let CLIPT0=0;
+function sampleClip(m,A,t,w,filter){const f=t*A.fps,i0=Math.floor(f)%A.n,i1=(i0+1)%A.n,a=f-Math.floor(f);
+  for(const k in A.q){if(filter&&!filter(k))continue;const b=m.B[k];if(!b)continue;QA.fromArray(A.q[k],i0*4);QB.fromArray(A.q[k],i1*4);QA.slerp(QB,a);b.quaternion.slerp(QA,w);}
+  return A.hy?A.hy[i0]+(A.hy[i1]-A.hy[i0])*a:0;}
+// state machine -> clip; aiming while walking layers the walk on the legs and the aim on the torso
+function clipPose(m,dt){if(!m.B)return;const fwd=PL.vx*Math.sin(PL.face)+PL.vz*Math.cos(PL.face);let st,up=null;
+  if(PL.prone)st=PL.moving?(fwd<-.1?'crawlback':'crawl'):'prone';
+  else if(PL.crouchK>.5)st=PL.moving?'crouchwalk':'crouch';
+  else if(WPN.reloadT>0&&WPN.drawn)st='reload';
+  else if(WPN.drawn&&(WPN.aimK>.5||WPN.fireT>.3)){up=WPN.fireT>.3&&CLIPS.fire?'fire':'aim';st=PL.moving?'walk':up;}
+  else st=PL.moving?(PL.run?'run':'walk'):'idle';
+  const key=st+(up||'');if(key!==CLIPN){CLIPN=key;CLIPW=0;}
+  const A=CLIPS[st];if(!A||PL.airK>.3)return;CLIPW+=(1-CLIPW)*Math.min(1,dt*7);
+  let t;if(st==='reload')t=Math.min(.999,(1.7-WPN.reloadT)/1.7)*A.dur;
+  else{const sp=st==='walk'||st==='run'?Math.max(.6,PL.speed/(st==='run'?6:3)):st==='crawl'||st==='crawlback'?Math.max(.5,PL.speed/.85):st==='crouchwalk'?Math.max(.6,PL.speed/1.6):1;CLIPT0+=dt*sp;t=CLIPT0%A.dur;}
+  let hy;if(up&&st==='walk'&&CLIPS[up]){hy=sampleClip(m,A,t,CLIPW,k=>LEGS.has(k));sampleClip(m,CLIPS[up],(performance.now()/1000)%CLIPS[up].dur,CLIPW,k=>!LEGS.has(k));}
+  else hy=sampleClip(m,A,t,CLIPW);
+  m.B.hips.position.y+=hy*CLIPW;
+  if(st==='prone'||st==='crawl'||st==='crawlback'){const pk=PL.proneK,bk=pk*.85*CLIPW;   // the clip lies the body down itself: undo the procedural tilt
+    m.g.rotation.x=pk*1.565*(1-CLIPW);m.g.position.x+=Math.sin(PL.face)*bk;m.g.position.z+=Math.cos(PL.face)*bk;m.g.position.y-=pk*.14*CLIPW;return;}
+  if(st==='crouch'||st==='crouchwalk')m.g.position.y+=PL.crouchK*.27*CLIPW;
+  m.g.updateMatrixWorld(true);let lo=1e9;for(const k of ['knee_R','knee_L']){const b=m.B[k];V3c.set(0,-.05,.06);b.localToWorld(V3c);lo=Math.min(lo,V3c.y);V3c.set(0,-.47,0);b.localToWorld(V3c);lo=Math.min(lo,V3c.y);}
+  m.g.position.y+=(PL.y-lo)*CLIPW;m.blob.position.y-=(PL.y-lo)*CLIPW;}
 
 function initWeapon(){
   const rf=new Bld(),gun=lin('#18181a');pbox(rf,-.25,-.035,-.028,.25,.035,.028,gun);pbox(rf,0,-.16,-.022,.05,-.035,.022,gun);
