@@ -1037,7 +1037,7 @@ function route(a,b){const N=NB+1,key=(i,j)=>i*N+j,prev=new Map(),q=[a];prev.set(
   const path=[];let c=b;while(c){path.unshift(c);c=prev.get(key(c[0],c[1]));}return path;}
 
 /* ================= vehicles ================= */
-const DETM=lam({}),GLASSM=new T.MeshStandardMaterial({color:lin('#121a20'),metalness:.6,roughness:.06,envMap:ENV,envMapIntensity:1.3});
+const DETM=lam({}),GLASSM=new T.MeshStandardMaterial({color:lin('#1d2a33'),metalness:.5,roughness:.06,envMap:ENV,envMapIntensity:1.2,transparent:true,opacity:.5,depthWrite:false});
 const WHEELM=lam({}),DECALM=new T.MeshLambertMaterial({map:TX.decal,transparent:true,alphaTest:.3,polygonOffset:true,polygonOffsetFactor:-2});
 const LRED=new T.MeshBasicMaterial({color:lin('#ff2a2a')}),LBLUE=new T.MeshBasicMaterial({color:lin('#2a6bff')}),LOFF=new T.MeshBasicMaterial({color:lin('#333')});
 const CANOPYM=TX.canopy.map(t=>new T.MeshLambertMaterial({map:t}));
@@ -1259,6 +1259,20 @@ const SEDAN_C=['#b8252c','#1f2f44','#e9ecef','#8a9096','#2763a8','#15806b','#c95
 const SUV_C=['#141516','#141516','#e8e8e8','#9aa1a8','#2a2d31','#5a1d1d'];
 const TAP_C=['#e4382f','#1d74c9','#f2b81f','#16a35a','#ff6a13','#8a2bd1'];
 const cars=[];
+
+/* ---------- CABIN: dashboard, seats, steering wheel + opening driver door (per kit, built once) ---------- */
+const WHEELG=new T.TorusGeometry(.19,.025,6,18),CABM=lam({vertexColors:true}),SWM=lam({color:lin('#151515')});
+function cabinOf(K){if(K.cab)return K.cab;K.body.computeBoundingBox();K.glass.computeBoundingBox();const bb=K.body.boundingBox,gb=K.glass.boundingBox;
+  const sz=K.L*.05,sx=K.W*.22,fy=K.wr*.85,belt=Math.max(fy+.55,gb.min.y),b=new Bld(),seat=lin('#2a2a2c'),dash=lin('#1e1f21');
+  for(const x of [sx,-sx]){box(b,x-.25,fy+.15,sz-.3,x+.25,fy+.42,sz+.22,seat);box(b,x-.25,fy+.42,sz-.32,x+.25,fy+1.05,sz-.2,seat);}   // seats
+  const dz=sz+.7;box(b,-K.W*.42,fy+.55,dz,K.W*.42,fy+.8,dz+.35,dash);box(b,-K.W*.42,fy,dz+.1,K.W*.42,fy+.55,dz+.35,dash);           // dashboard
+  K.cab={geo:b.build(),sx,sz,fy,belt,top:Math.min(bb.max.y-.08,gb.max.y),side:bb.max.x,dz};return K.cab;}
+function addCabin(c){if(c.type==='mrap'||c.cabin)return;const K=c.K,C=cabinOf(K);const m=new T.Mesh(C.geo,CABM);c.g.add(m);
+  const w=new T.Mesh(WHEELG,SWM);w.position.set(C.sx,C.fy+.95,C.sz+.42);w.rotation.x=-.45;c.g.add(w);
+  const bodyMat=c.g.children[0].material,dl=Math.min(1.1,K.L*.24),hz=C.sz+.55,pv=new T.Group();pv.position.set(C.side+.015,0,hz);
+  const pan=new T.Mesh(new T.BoxGeometry(.05,C.belt-C.fy,dl),bodyMat);pan.position.set(0,(C.fy+C.belt)/2,-dl/2);pan.castShadow=true;
+  const win=new T.Mesh(new T.BoxGeometry(.03,Math.max(.1,C.top-C.belt),dl*.92),GLASSM);win.position.set(0,(C.belt+C.top)/2,-dl/2);
+  pv.add(pan,win);c.g.add(pv);c.door=pv;c.doorA=0;c.doorOpen=false;c.cabin=m;}
 function mkCar(type,col){const K=KIT[type],g=new T.Group();
   const body=new T.Mesh(K.body,paint(col,K.matte));body.castShadow=true;g.add(body,new T.Mesh(K.glass,GLASSM),new T.Mesh(K.det,DETM));
   if(K.canopy){const m=new T.Mesh(K.canopy,pick(CANOPYM));m.castShadow=true;g.add(m);}
@@ -1267,7 +1281,7 @@ function mkCar(type,col){const K=KIT[type],g=new T.Group();
   const wheels=K.wpos.map(p=>{const pv=new T.Group();pv.position.set(p[0],K.wr,p[1]);const m=new T.Mesh(K.wheel,WHEELM);pv.add(m);g.add(pv);return{p:pv,m,front:p[1]>0};});
   scene.add(g);
   const c={type,col,K,g,wheels,lr,lb,x:0,z:0,y:0,h:0,v:0,steer:0,ctrl:'none',ai:{},hornT:0,crashCd:0,blockT:0,life:0};
-  c.blob=bl;if(GLB[type])applyGLB(c);cars.push(c);return c;}
+  c.blob=bl;if(GLB[type])applyGLB(c);else try{addCabin(c);}catch(e){}cars.push(c);return c;}
 function removeCar(c){scene.remove(c.g);const i=cars.indexOf(c);if(i>=0)cars.splice(i,1);}
 function carFree(x,z,r){for(const c of cars)if(hyp(c.x-x,c.z-z)<r)return false;return true;}
 function randType(){const r=Math.random();return r<.48?'sedan':r<.68?'suv':'taptap';}
@@ -1960,7 +1974,7 @@ function update(dt){
   const idle=cars.filter(c=>c.ctrl==='none'&&!c.parked);if(idle.length>10){let far=null,fd=0;for(const c of idle){const d=hyp(c.x-PL.x,c.z-PL.z);if(d>fd){fd=d;far=c;}}if(far&&fd>60)removeCar(far);}
   // visuals
   lightT+=dt;const fl=(lightT*7|0)%2;
-  for(const c of cars){syncCar(c,dt);
+  for(const c of cars){syncCar(c,dt);if(c.door){c.doorA+=((c.doorOpen?1:0)-c.doorA)*Math.min(1,dt*6);c.door.rotation.y=-1.15*c.doorA;}
     if(c.lr&&(c.ctrl==='police'||(c===PL.car&&PL.sirenOn))){c.lr.material=fl?LRED:LOFF;c.lb.material=fl?LOFF:LBLUE;}else if(c.lr&&c===PL.car){c.lr.material=LOFF;c.lb.material=LOFF;}}
   if(!PL.car){plVisual(dt);PL.m.blob.visible=true;}else driveVisual(dt);
   dragT+=dt;
@@ -2068,11 +2082,12 @@ function carSeat(c){const f=[Math.sin(c.h),Math.cos(c.h)],L=[Math.cos(c.h),-Math
 function startEnter(c){const A=CLIPS.enter;if(!A||!PL.m.hero||!A.hz){enterCar(c);return;}
   const [sx,sz,L]=carSeat(c),yaw=Math.atan2(-L[0],-L[1]),n=A.n-1,lx=A.hx[n],lz=A.hz[n],cc=Math.cos(yaw),sn=Math.sin(yaw);
   PL.seq={type:'enter',car:c,t:0,sp:2.2,yaw,ox:sx-(lx*cc+lz*sn),oz:sz-(-lx*sn+lz*cc)};PL.busy=true;WPN.drawn=false;WPN.aim=false;PL.crouch=PL.prone=false;}
-function startExit(c){const A=CLIPS.exit;if(!A||!PL.m.hero||!A.hx)return;const [sx,sz]=carSeat(c);PL.seq={type:'exit',t:0,sp:2.2,yaw:c.h,ox:sx,oz:sz};PL.busy=true;}
+function startExit(c){const A=CLIPS.exit;if(!A||!PL.m.hero||!A.hx)return;const [sx,sz]=carSeat(c);PL.seq={type:'exit',car:c,t:0,sp:2.2,yaw:c.h,ox:sx,oz:sz};PL.busy=true;}
 function seqUpdate(dt){const s=PL.seq,A=CLIPS[s.type];s.t+=dt;const tt=Math.min(A.dur-.001,s.t*s.sp),i=Math.min(A.n-1,Math.floor(tt*A.fps));
   const lx=A.hx[i],lz=A.hz[i],cc=Math.cos(s.yaw),sn=Math.sin(s.yaw);PL.x=s.ox+lx*cc+lz*sn;PL.z=s.oz-lx*sn+lz*cc;PL.y=groundY(PL.x,PL.z);
   PL.face=s.yaw;PL.vx=PL.vz=0;PL.moving=false;PL.speed=0;nearCar=null;FOCUS=null;
-  if(s.t*s.sp>=A.dur-.05){PL.seq=null;PL.busy=false;if(s.type==='enter'&&!s.car.dead)enterCar(s.car);}}
+  if(s.car){const fr=s.t*s.sp/A.dur;s.car.doorOpen=s.type==='enter'?fr>.08&&fr<.82:fr<.78;if(fr<.05&&s.type==='enter')thud(.06,2);}
+  if(s.t*s.sp>=A.dur-.05){PL.seq=null;PL.busy=false;if(s.car){s.car.doorOpen=false;thud(.12,1.4);}if(s.type==='enter'&&!s.car.dead)enterCar(s.car);}}
 function driveVisual(dt){const m=PL.m,c=PL.car;if(!m.hero||!CLIPS.drive)return;const [sx,sz]=carSeat(c);
   m.g.visible=true;m.g.position.set(sx,c.y+c.K.wr*.85,sz);m.g.rotation.set(0,c.h,0);m.blob.visible=false;m.body.position.y=.92;clipPose(m,dt);}
 function clipPose(m,dt){if(!m.B)return;
