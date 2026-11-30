@@ -43,4 +43,6 @@ Pou ajoute yon nouvo objè: `INTER.push({house:H, x, z, r:1.2, label:()=>'...', 
 
 ## Kredi
 
+- **Polisye 3D a**: [Police 3D Model](https://sketchfab.com/3d-models/police-3d-model-c02d07f380f74bd485a4820f0f5f7541) pa Aayush.Bhattarai (Sketchfab), lisans [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Chanjman: koulè po, inifòm kamouflaj PNH, jilè POLICE, zo (rig) otomatik.
+
 - Modèl 3D blende nwa a: [[Free] Armored Police Vehicle](https://sketchfab.com/3d-models/free-armored-police-vehicle-9aea4465dc974c728b6167eac5ffd22e) pa Roam_Man sou Sketchfab, lisans [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Nou redwi tekstil yo pou jwèt la ka mache sou telefòn.

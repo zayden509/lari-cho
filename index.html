@@ -249,7 +249,7 @@ b{color:var(--ink)}
       <li>Swiv mak jòn nan pou pran koli a, epi mak vèt la pou livre l anvan tan an fini.</li>
     </ul>
     <p class="note">Jwèt la toujou an orizontal: kenbe telefòn ou kouche.</p>
-    <p class="note">Kredi: modèl 3D blende nwa a, <a href="https://sketchfab.com/3d-models/free-armored-police-vehicle-9aea4465dc974c728b6167eac5ffd22e" target="_blank" rel="noopener" style="color:inherit">[Free] Armored Police Vehicle</a> pa Roam_Man (Sketchfab), lisans CC BY 4.0.</p>
+    <p class="note">Kredi: modèl 3D blende nwa a, <a href="https://sketchfab.com/3d-models/free-armored-police-vehicle-9aea4465dc974c728b6167eac5ffd22e" target="_blank" rel="noopener" style="color:inherit">[Free] Armored Police Vehicle</a> pa Roam_Man (Sketchfab), lisans CC BY 4.0. Polisye 3D a: <a href="https://sketchfab.com/3d-models/police-3d-model-c02d07f380f74bd485a4820f0f5f7541" target="_blank" rel="noopener" style="color:inherit">Police 3D Model</a> pa Aayush.Bhattarai (Sketchfab), CC BY 4.0, koulè ak zo modifye.</p>
     <button class="go" id="play">Jwe</button>
     <button class="go2" id="garage">Gade machin lapolis yo an 3D</button>
   </div>
@@ -1847,6 +1847,38 @@ const V3a=new T.Vector3(),V3b=new T.Vector3(),V3c=new T.Vector3();
 // rifle poses in torso (hip-pivot) space: position, euler XYZ, scale
 const RPOSE={sling:[.04,.28,.2, 0,0,.55, .8],low:[-.08,.38,.3, .55,-1.5708,0, .85],aim:[-.1,.52,.34, 0,-1.5708,0, .85],prone:[-.1,.78,.16, 0,0,1.5708, .85]};
 const RCUR=RPOSE.sling.slice();
+
+/* =====================================================================
+   MODULE: SKINNED HERO MODEL
+   ---------------------------------------------------------------------
+   modeles/polis.json = "Police 3D Model" by Aayush.Bhattarai (Sketchfab, CC BY 4.0),
+   recoloured (skin tone, PNH desert camo, black POLICE vest) and auto-rigged with
+   11 bones (hips, spine, head, shoulders, elbows, thighs, knees). Bones are
+   world-aligned at rest, so the same procedural animation that drives the
+   primitive rig drives this one: an adapter exposes legs/knees/arms/elbows/body.
+   ===================================================================== */
+function animFull(R,sw,air,amp,ck,x){air=+air||0;ck=ck||0;x=x||{};const g=1-air,lean=x.lean||0,land=x.land||0;
+  const tt=performance.now()/1000+R.ph,br=Math.sin(tt*1.8)*(1-amp)*g,a=sw*(.35+.38*amp)*(1-ck*.4)*g,{legs,knees,arms,elbows,body}=R;
+  legs[0].rotation.x=-a-air*.55-ck*1.0-land*.55;legs[1].rotation.x=a+air*.3-ck*1.0-land*.55;
+  knees[0].rotation.x=g*(Math.max(0,a)*1.35+.05)+air*1.0+ck*1.55+land*1.05;knees[1].rotation.x=g*(Math.max(0,-a)*1.35+.05)+air*.45+ck*1.55+land*1.05;
+  const sa=.9+amp*.45;arms[0].rotation.x=a*sa-air*.65-ck*.35+br*.03;arms[1].rotation.x=-a*sa-air*.65-ck*.35-br*.03;
+  arms[0].rotation.z=-(.02+air*.3+br*.012);arms[1].rotation.z=.02+air*.3+br*.012;
+  elbows[0].rotation.x=elbows[1].rotation.x=-.2-amp*.75-ck*.5-air*.35;
+  body.rotation.set(lean+ck*.2+land*.18,-a*.14,sw*.025*amp*g);body.position.y=.92+g*Math.abs(sw)*.03*amp;
+  R.chest.scale.set(1+br*.006,1,1+br*.012);}
+let HERO=null;
+function loadHero(){if(!T.GLTFLoader)return;new T.GLTFLoader().load('modeles/polis.json',gl=>{try{
+  const root=gl.scene,B={};root.traverse(o=>{if(o.isBone)B[o.name]=o;if(o.isMesh){o.castShadow=true;o.frustumCulled=false;
+    if(o.material){o.material.envMap=ENV;o.material.envMapIntensity=.55;if(o.material.map)o.material.map.anisotropy=4;}}});
+  if(!B.hips||!B.spine)return;
+  const old=PL.m,G=new T.Group();G.add(root);G.add(old.blob);scene.add(G);G.visible=old.g.visible;
+  G.position.copy(old.g.position);G.rotation.copy(old.g.rotation);
+  const hipY=B.hips.position.y,body={rotation:B.spine.rotation,position:{set y(v){B.hips.position.y=hipY+(v-.92);},get y(){return B.hips.position.y-hipY+.92;}},add:o=>B.spine.add(o)};
+  const R={legs:[B.thigh_R,B.thigh_L],knees:[B.knee_R,B.knee_L],arms:[B.shoulder_R,B.shoulder_L],elbows:[B.elbow_R,B.elbow_L],body,chest:{scale:{set(){}}},ph:Math.random()*9};
+  PL.m={g:G,blob:old.blob,legs:R.legs,knees:R.knees,arms:R.arms,elbows:R.elbows,body,anim:(...a)=>animFull(R,...a),hero:true};
+  if(RIFLE)B.spine.add(RIFLE);
+  scene.remove(old.g);HERO=PL.m;}catch(e){console.warn('hero',e);}},undefined,e=>console.warn('hero load',e));}
+
 function initWeapon(){
   const rf=new Bld(),gun=lin('#18181a');pbox(rf,-.25,-.035,-.028,.25,.035,.028,gun);pbox(rf,0,-.16,-.022,.05,-.035,.022,gun);
   pbox(rf,-.45,-.06,-.022,-.25,.04,.022,lin('#2a2a2a'));pbox(rf,.25,-.02,-.018,.48,.02,.018,gun);pbox(rf,-.05,.035,-.012,.12,.07,.012,gun);
@@ -1959,8 +1991,9 @@ function plVisual(dt){const m=PL.m,k=Math.min(1,dt*10);
     m.body.rotation.x*=(1-pk);}
   if(WPN.drawn){const a=WPN.aimK,lo=1-a;                                     // arms hold the rifle (low-ready -> aim), prone reaches forward
     const rx=(-.75*lo-1.4*a)*(1-pk)+pk*-2.85,lx=(-.95*lo-1.55*a)*(1-pk)+pk*-2.95;
-    m.arms[0].rotation.x=rx;m.arms[0].rotation.z=.12;m.elbows[0].rotation.x=-1.05+.2*a;
-    m.arms[1].rotation.x=lx;m.arms[1].rotation.z=-.42*(1-pk)-.2*pk;m.elbows[1].rotation.x=-.45;
+    const H=m.hero?1:0;   // skinned hero: straighter elbows, arms brought closer to the rifle
+    m.arms[0].rotation.x=rx+H*.15*(1-pk);m.arms[0].rotation.z=.12+H*.1;m.elbows[0].rotation.x=(-1.05+.2*a)*(1-H*.55);
+    m.arms[1].rotation.x=lx+H*.1*(1-pk);m.arms[1].rotation.z=-.42*(1-pk)-.2*pk-H*.12;m.elbows[1].rotation.x=-.45*(1-H*.5);
     if(pk<.5)m.body.rotation.x+=-pitch*.55*a;}}                                // aim up/down with the torso
 
 /* =====================================================================
@@ -2093,6 +2126,7 @@ function setup(){
   spawnPeds();
   spawnResidents();
   initWeapon();
+  loadHero();
   {const G=blocks.find(q=>q.type==='ghetto');
     for(const ps of G.posts){const m=mkHuman(randGang());const p={b:G,R:{x0:ps.x,z0:ps.z,x1:ps.x+.01,z1:ps.z+.01},s:0,dir:1,spd:0,gang:true,post:ps,st:'walk',t:0,m,x:ps.x,z:ps.z,y:.18,vx:0,vz:0,vy:0,face:rnd(0,6.28),walk:0,idle:rnd(2,6)};peds.push(p);}
     for(const w of G.wrecks){const c=mkCar(pick(['sedan','suv']),'#2b2420');c.x=w.x;c.z=w.z;c.h=w.h;c.ctrl='none';c.parked=true;c.wreck=true;}
