@@ -2013,7 +2013,7 @@ function loadHero(){if(!T.GLTFLoader)return;new T.GLTFLoader().load('modeles/pol
   G.position.copy(old.g.position);G.rotation.copy(old.g.rotation);
   const hipY=B.hips.position.y,body={rotation:B.spine.rotation,position:{set y(v){B.hips.position.y=hipY+(v-.92);},get y(){return B.hips.position.y-hipY+.92;}},add:o=>B.spine.add(o)};
   const R={legs:[B.thigh_R,B.thigh_L],knees:[B.knee_R,B.knee_L],arms:[B.shoulder_R,B.shoulder_L],elbows:[B.elbow_R,B.elbow_L],body,chest:{scale:{set(){}}},ph:Math.random()*9};
-  PL.m={g:G,blob:old.blob,legs:R.legs,knees:R.knees,arms:R.arms,elbows:R.elbows,body,anim:(...a)=>animFull(R,...a),hero:true};
+  PL.m={B,g:G,blob:old.blob,legs:R.legs,knees:R.knees,arms:R.arms,elbows:R.elbows,body,anim:(...a)=>animFull(R,...a),hero:true};
   if(RIFLE)B.spine.add(RIFLE);
   scene.remove(old.g);HERO=PL.m;}catch(e){console.warn('hero',e);}},x=>{if(x&&x.total)HEROP=Math.min(.99,x.loaded/x.total);},e=>{HEROP=1;console.warn('hero load',e);});}
 
@@ -2035,6 +2035,19 @@ function addArrest(p){if(p.arrestIt||p.child)return;const it={any:true,get x(){r
   act:()=>{const i=INTER.indexOf(it);if(i>=0)INTER.splice(i,1);p.arrestIt=null;if(p.st!=='down')return;PL.busy=true;PL.crouch=true;thud(.08,2);blip(700,.05,.1);
     setTimeout(()=>{PL.busy=false;PL.crouch=false;p.t=Math.min(p.t,6);p.cuffed=true;money+=100;jailSuspect();notify('ARESTASYON','Sispè arete · +100 G',2.5);radioSay('sispek');},1400);}};
   p.arrestIt=it;INTER.push(it);setTimeout(()=>{const i=INTER.indexOf(it);if(i>=0)INTER.splice(i,1);p.arrestIt=null;},20000);}
+
+
+/* ================= MIXAMO CLIPS (retargeted) =================
+   Each file: {fps,n,dur,q:{bone:[x,y,z,w,...]},hy:[...]} — local bone quaternions for the hero rig.
+   The current state's clip is sampled, interpolated and slerped over the procedural pose. */
+const CLIPS={},QA=new T.Quaternion(),QB=new T.Quaternion();let CLIPW=0,CLIPN='';
+['idle','walk','run','crouch','aim','fire'].forEach(n=>{try{fetch('modeles/anim_'+n+'.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.q)CLIPS[n]=j;}).catch(()=>{});}catch(e){}});
+function clipPose(m,dt){if(!m.B)return;
+  const st=PL.prone?'':PL.crouchK>.5?'crouch':WPN.aimK>.5?(WPN.fireT>.3&&CLIPS.fire?'fire':'aim'):PL.moving?(PL.run?'run':'walk'):'idle';
+  if(st!==CLIPN){CLIPN=st;CLIPW=0;}const A=CLIPS[st];if(!A||PL.airK>.3)return;CLIPW+=(1-CLIPW)*Math.min(1,dt*7);
+  const sp=st==='walk'||st==='run'?Math.max(.6,PL.speed/(st==='run'?6:3)):1,t=(performance.now()/1000*sp)%A.dur,f=t*A.fps,i0=Math.floor(f)%A.n,i1=(i0+1)%A.n,a=f-Math.floor(f);
+  for(const k in A.q){const b=m.B[k];if(!b)continue;QA.fromArray(A.q[k],i0*4);QB.fromArray(A.q[k],i1*4);QA.slerp(QB,a);b.quaternion.slerp(QA,CLIPW);}
+  if(A.hy)m.B.hips.position.y+=(A.hy[i0]+(A.hy[i1]-A.hy[i0])*a)*CLIPW;}
 
 function initWeapon(){
   const rf=new Bld(),gun=lin('#18181a');pbox(rf,-.25,-.035,-.028,.25,.035,.028,gun);pbox(rf,0,-.16,-.022,.05,-.035,.022,gun);
@@ -2151,7 +2164,8 @@ function plVisual(dt){const m=PL.m,k=Math.min(1,dt*10);
     const H=m.hero?1:0;   // skinned hero: straighter elbows, arms brought closer to the rifle
     m.arms[0].rotation.x=rx+H*.15*(1-pk);m.arms[0].rotation.z=.12+H*.1;m.elbows[0].rotation.x=(-1.05+.2*a)*(1-H*.55);
     m.arms[1].rotation.x=lx+H*.1*(1-pk);m.arms[1].rotation.z=-.42*(1-pk)-.2*pk-H*.12;m.elbows[1].rotation.x=-.45*(1-H*.5);
-    if(pk<.5)m.body.rotation.x+=-pitch*.55*a;}}                                // aim up/down with the torso
+    if(pk<.5)m.body.rotation.x+=-pitch*.55*a;}
+  clipPose(m,dt);}                                // aim up/down with the torso
 
 /* =====================================================================
    MODULE: AMBIENT SOUND — city hum, horns, roosters, chatter, motos, footsteps
