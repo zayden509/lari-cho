@@ -258,7 +258,7 @@ b{color:var(--ink)}
       <li>Swiv mak jòn nan pou pran koli a, epi mak vèt la pou livre l anvan tan an fini.</li>
     </ul>
     <p class="note">Jwèt la toujou an orizontal: kenbe telefòn ou kouche.</p>
-    <p class="note">Kredi: modèl 3D blende nwa a, <a href="https://sketchfab.com/3d-models/free-armored-police-vehicle-9aea4465dc974c728b6167eac5ffd22e" target="_blank" rel="noopener" style="color:inherit">[Free] Armored Police Vehicle</a> pa Roam_Man (Sketchfab), lisans CC BY 4.0. Polisye 3D a: <a href="https://sketchfab.com/3d-models/police-3d-model-c02d07f380f74bd485a4820f0f5f7541" target="_blank" rel="noopener" style="color:inherit">Police 3D Model</a> pa Aayush.Bhattarai (Sketchfab), CC BY 4.0, koulè ak zo modifye.</p>
+    <p class="note">Kredi: modèl 3D blende nwa a, <a href="https://sketchfab.com/3d-models/free-armored-police-vehicle-9aea4465dc974c728b6167eac5ffd22e" target="_blank" rel="noopener" style="color:inherit">[Free] Armored Police Vehicle</a> pa Roam_Man (Sketchfab), lisans CC BY 4.0. Polisye 3D a: <a href="https://sketchfab.com/3d-models/police-3d-model-c02d07f380f74bd485a4820f0f5f7541" target="_blank" rel="noopener" style="color:inherit">Police 3D Model</a> pa Aayush.Bhattarai (Sketchfab), CC BY 4.0, koulè ak zo modifye. Bilding: "Old building (lowpoly)" ak "Buildings for background" pa Fridqeir, "Concrete block" pa ThomasE (Sketchfab, CC BY 4.0).</p>
     <button class="go" id="play">Jwe</button>
     <button class="go2" id="garage">Gade machin lapolis yo an 3D</button>
   </div>
@@ -490,7 +490,7 @@ MAT.tile=lam({map:TX.tile});MAT.ceil=lam({emissive:lin('#8f8a80')});MAT.glass=ne
 const NB=6,RW=12,CELL=58,HALF=NB*CELL/2+RW/2,SW=3;
 const roadC=i=>-HALF+RW/2+i*CELL;
 const PAL=['#d4cec2','#c2bcb0','#ddd6c8','#b5b0a6','#cfc6b2','#e2ddd2','#bfb6a2','#f2c94c','#7fc8a9','#e88b7a','#8ab6e8','#f4a259','#c5e17a','#e6a0c4','#f1ece2','#b9a7e3','#dcc6a5','#6fbfc4','#e8645d','#f6e7b4','#a6d6e8','#ffffff','#f0d8b0'];
-const SPECIAL={'2,3':'plaza','3,2':'police','0,5':'field','5,1':'plaza2','5,5':'ghetto','1,3':'katye','3,4':'katye','1,1':'katye'};
+const SPECIAL={'2,3':'plaza','3,2':'police','0,5':'field','5,1':'plaza2','5,5':'ghetto','1,3':'katye','3,4':'katye','1,1':'katye','4,3':'vye','2,1':'vye'};
 const blocks=[],rects=[],camRects=[],REBAR=[],WIRES=[];
 const cgrid=new Map();
 function addCirc(x,z,r){const c={x,z,r};const gx0=Math.floor((x-r+400)/20),gx1=Math.floor((x+r+400)/20),gz0=Math.floor((z-r+400)/20),gz1=Math.floor((z+r+400)/20);
@@ -635,7 +635,7 @@ function police(b,ch){const X0=b.x0+SW,X1=b.x1-SW,Z0=b.z0+SW,Z1=b.z1-SW,cx=(X0+X
   box(sb,X0+.3,.206,Z0+8.6,X1-.3,.215,Z0+8.72,lin('#f2f2ee'));
   /* --- security perimeter: jersey barriers, metal fence, sandbag bunkers --- */
   const bz=BZ0-3.2,cg=lin('#b9b6ae');
-  for(const [a,c] of [[X0+1,cx-2.4],[cx+2.4,X1-1]]){for(let x=a;x<c-.1;x+=2.05){const e=Math.min(c,x+2);box(sb,x,.18,bz-.32,e,.5,bz+.32,cg);box(sb,x,.5,bz-.16,e,1.0,bz+.16,cg);box(sb,x,.62,bz-.17,e,.72,bz+.17,lin('#c8432f'));}
+  for(const [a,c] of [[X0+1,cx-2.4],[cx+2.4,X1-1]]){for(let x=a;x<c-.1;x+=2.05){const e=Math.min(c,x+2);propAdd('modeles/blok.json',(x+e)/2,bz,0,.44);}
     rects.push({x0:a,z0:bz-.34,x1:c,z1:bz+.34,h:1});}
   {const a=cx+1.2,c=cx+2.4,gr=lin('#8d9196');box(sb,a,1.0,bz-.03,c,1.06,bz+.03,gr);box(sb,a,.25,bz-.03,c,.3,bz+.03,gr);for(let x=a;x<=c;x+=.12)box(sb,x,.18,bz-.015,x+.025,1.03,bz+.015,gr);
     rects.push({x0:a,z0:bz-.08,x1:c,z1:bz+.08,h:1.05});}
@@ -914,13 +914,30 @@ function trashPile(sb,x,z){const y=.18,n=5+(Math.random()*6|0);
 function debris(b,ch){const sb=B('solid',ch),X0=b.x0+.55,X1=b.x1-.55,Z0=b.z0+.55,Z1=b.z1-.55,n=b.type==='ghetto'?7:b.type==='katye'?2:3;
   for(let i=0;i<n;i++){const sd=Math.random()*4|0,t=rnd(.12,.88);
     trashPile(sb,sd<2?X0+(X1-X0)*t:sd===2?X0:X1,sd===0?Z0:sd===1?Z1:Z0+(Z1-Z0)*t);}}
+
+/* ================= SKETCHFAB PROPS (CC BY) =================
+   kay_vye.json  "Old building (lowpoly)" – Fridqeir · bilding_fon.json "Buildings for background" – Fridqeir
+   blok.json     "Concrete block" – ThomasE. Textures shrunk for phones. Placed by footprint, baked once, cloned. */
+const PROPS=[];
+function propAdd(url,x,z,ry,s,solid){let P=PROPS.find(p=>p.url===url);if(!P)PROPS.push(P={url,items:[]});P.items.push({x,z,ry,s,solid});}
+function loadProps(){if(!T.GLTFLoader)return;for(const P of PROPS)new T.GLTFLoader().load(P.url,g=>{try{g.scene.updateMatrixWorld(true);
+  const src=bakeInto(g.scene,new T.Matrix4().copy(g.scene.matrixWorld).invert(),()=>true),bb=new T.Box3().setFromObject(src),c=bb.getCenter(new T.Vector3());
+  src.traverse(o=>{if(o.isMesh){o.receiveShadow=true;if(o.material.map)o.material.map.anisotropy=4;}});
+  for(const it of P.items){const m=src.clone(),cs=Math.cos(it.ry),sn=Math.sin(it.ry),ox=c.x*it.s,oz=c.z*it.s;
+    m.scale.setScalar(it.s);m.rotation.y=it.ry;m.position.set(it.x-(ox*cs+oz*sn),groundY(it.x,it.z)-bb.min.y*it.s,it.z-(-ox*sn+oz*cs));scene.add(m);}}catch(e){console.warn('prop',P.url,e);}});}
+// block of weathered 2-storey buildings (one in each corner) around a dusty yard
+function vye(b,ch){const X0=b.x0+SW,X1=b.x1-SW,Z0=b.z0+SW,Z1=b.z1-SW,H=9.2,S=1.05,h=4.6*S;
+  flat(B('dirt',ch),X0,Z0,X1,Z1,.19,[0,0,(X1-X0)/6,(Z1-Z0)/6],WH);
+  const C=[[X0+h+.3,Z0+h+.3,0],[X1-h-.3,Z0+h+.3,Math.PI/2],[X0+h+.3,Z1-h-.3,-Math.PI/2],[X1-h-.3,Z1-h-.3,Math.PI]];
+  for(const [x,z,ry] of C){propAdd('modeles/kay_vye.json',x,z,ry,S);const r={x0:x-h,z0:z-h,x1:x+h,z1:z+h,h:H};rects.push(r);camRects.push(Object.assign({},r));}
+  mango((X0+X1)/2,(Z0+Z1)/2,ch);}
 (function buildCity(){
   for(let i=0;i<NB;i++)for(let j=0;j<NB;j++){
     const b={i,j,x0:roadC(i)+RW/2,x1:roadC(i+1)-RW/2,z0:roadC(j)+RW/2,z1:roadC(j+1)-RW/2,type:SPECIAL[i+','+j]||'city'};blocks.push(b);
     const ch=(i>>1)+(j>>1)*3;
     box(B('side',ch),b.x0,0,b.z0,b.x1,.18,b.z1,WH,2.5);
-    if(b.type==='city')cityBlock(b,ch);else if(b.type==='police')police(b,ch);else if(b.type==='field')field(b,ch);else if(b.type==='ghetto')ghetto(b,ch);else if(b.type==='katye')katye(b,ch);else plaza(b,ch);
-    if(b.type==='city'||b.type==='ghetto'||b.type==='katye')debris(b,ch);
+    if(b.type==='city')cityBlock(b,ch);else if(b.type==='police')police(b,ch);else if(b.type==='field')field(b,ch);else if(b.type==='ghetto')ghetto(b,ch);else if(b.type==='katye')katye(b,ch);else if(b.type==='vye')vye(b,ch);else plaza(b,ch);
+    if(b.type==='city'||b.type==='ghetto'||b.type==='katye'||b.type==='vye')debris(b,ch);
   }
   // utility poles + wires, palms, vendors (after buildings so they avoid columns)
   const poleAt=(x,z,alongX)=>{if(!circFree(x,z,.9))return null;B('solid').addGeo(CYL6,mtx(x,4.5,z,0,0,0,.15,9,.15),lin('#6b5a46'));
@@ -2352,6 +2369,8 @@ const showUp=()=>{if(SHOW)SHOW.drag=null;};cv.addEventListener('pointerup',showU
 /* ================= start ================= */
 function setup(){
   loadGLB('mrap','modeles/blende_nwa.json');
+  {const E=HALF+9;for(let k=-1;k<=1;k++){const o=k*110;propAdd('modeles/bilding_fon.json',-E,o,0,1.1);propAdd('modeles/bilding_fon.json',E,o,Math.PI,1.1);propAdd('modeles/bilding_fon.json',o,-E,-Math.PI/2,1.1);propAdd('modeles/bilding_fon.json',o,E,Math.PI/2,1.1);}}
+  loadProps();
   PL.m=mkCop(null,'full',null,{mask:false,facial:'goatee',hq:true,noRifle:true});
   {const P=police_b;
     [['tan',-17.2],['tan',-11.8],['mrap',-6.6],['pickup',-1.8],['pickup',2.9,'#2c3b5a'],['sedan',7.5,'#a39a85'],['suv',12.2,'#eeeeee'],['suv',17,'#e3e3e1']].forEach(([t,dx,col],k)=>{const c=mkCar(t,col||KIT[t].paint);c.x=P.cx+dx;c.z=P.apronZ;c.h=Math.PI;c.ctrl='none';c.parked=true;if(k===3)addRiders(c,2);});

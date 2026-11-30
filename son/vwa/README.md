@@ -1,8 +1,8 @@
 # Vwa operatris radyo a (Santral)
 
-Jwèt la chèche fichye odyo sa yo nan dosye sa a. Si yon fichye la, se li jwèt la jwe (ak yon efè radyo). Si l pa la, jwèt la sèvi ak yon vwa fanm telefòn nan, epi soutit yo toujou parèt.
+Jwèt la chèche fichye sa yo nan dosye sa a. Si yon fichye la, se li jwèt la jwe (ak efè radyo). Si l pa la, soutit yo parèt sèlman (sou telefòn pa gen vwa otomatik an kreyòl).
 
-**Kijan pou w fè l:** mande yon fanm ayisyen li chak fraz sa yo sou telefòn ou (app *Voice Memos* / *Recorder*), konvèti yo an `.mp3`, epi mete yo isit la ak non egzak la.
+**Kijan:** mande yon fanm ayisyen li chak fraz sou telefòn ou (Voice Memos / Recorder), epi voye anrejistreman yo bay Claude, oswa konvèti yo an `.mp3` ak non egzak la.
 
 | Fichye | Sa pou l di |
 |---|---|
@@ -16,3 +16,9 @@ Jwèt la chèche fichye odyo sa yo nan dosye sa a. Si yon fichye la, se li jwèt
 | `fail.mp3` | Misyon an echwe. Retounen nan patwouy. |
 | `sivil.mp3` | Santral: ofisye, ou tire sou yon sivil! Sispann tire touswit! |
 | `blese.mp3` | Santral: ofisye blese! Chèche yon kote pou kache. |
+| `arete.mp3` | Santral: ofisye, ou anba arestasyon. Remèt zam ou epi swiv lapolis. |
+| `sispek.mp3` | Santral: sispè a arete. Bon travay, n ap voye yon machin vin chèche l. |
+| `alet1.mp3` | Atansyon tout inite, nou gen yon alèt nan zòn nan. Rete vijilan. |
+| `alet2.mp3` | Santral pou tout inite: gen yon aksidan machin sou wout prensipal la. Fè atansyon. |
+| `alet3.mp3` | Santral: yo siyale moun ame bò mache a. Pa pran risk. |
+| `alet4.mp3` | Santral pou inite trèz: tout bagay kalm. Kontinye patwouy ou. |
