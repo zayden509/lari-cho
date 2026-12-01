@@ -1319,7 +1319,8 @@ let GLBSTATE='ap chaje';function loadGLB(type,url){if(!T.GLTFLoader){GLBSTATE='e
 function applyGLB(c){const src=GLB[c.type];if(!src||c.glb)return;for(const ch of c.g.children)if(ch!==c.blob&&ch!==c.lr&&ch!==c.lb)ch.visible=false;c.glb=src.clone();c.g.add(c.glb);
   // driver door = the front door on the car's left (+x) side
   c.g.updateMatrixWorld(true);let best=null;for(const n of ['door_FL','door_FR']){const d=c.glb.getObjectByName(n);if(!d)continue;const p=new T.Vector3();d.getWorldPosition(p);c.g.worldToLocal(p);if(p.x>0)best=d;}
-  if(best){c.door=best;c.doorA=0;c.doorOpen=false;}}
+  if(best){c.door=best;c.doorA=0;c.doorTgt=0;const bb=new T.Box3();best.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrix);bb.union(b);}});
+    const hm=new T.Object3D();hm.position.set(bb.max.x+.05,bb.min.y+(bb.max.y-bb.min.y)*.55,Math.abs(bb.min.z)>Math.abs(bb.max.z)?bb.min.z+.25:bb.max.z-.25);best.add(hm);c.doorHandle=hm;}}
 const SEDAN_C=['#b8252c','#1f2f44','#e9ecef','#8a9096','#2763a8','#15806b','#c9561b','#5d3a7a','#d9b13a','#e9ecef'];
 const SUV_C=['#141516','#141516','#e8e8e8','#9aa1a8','#2a2d31','#5a1d1d'];
 const TAP_C=['#e4382f','#1d74c9','#f2b81f','#16a35a','#ff6a13','#8a2bd1'];
@@ -1336,7 +1337,7 @@ const MOTO_C=['#d21034','#00209f','#f2b81f','#16a35a','#111111','#ff6a13'];
 const cars=[];
 
 /* ---------- CABIN: dashboard, seats, steering wheel + opening driver door (per kit, built once) ---------- */
-const WHEELG=new T.TorusGeometry(.19,.025,6,18),CABM=lam({vertexColors:true}),SWM=lam({color:lin('#151515')});
+const WHEELG=new T.TorusGeometry(.19,.025,6,18),CABM=lam({vertexColors:true}),SWM=lam({color:lin('#151515')}),DOORCARDM=lam({color:lin('#2b2b2e')}),DOORFRM=lam({color:lin('#141414')}),DOORHOLEM=lam({color:lin('#0d0d0f')});
 function cabinOf(K){if(K.cab)return K.cab;K.body.computeBoundingBox();K.glass.computeBoundingBox();const bb=K.body.boundingBox,gb=K.glass.boundingBox;
   const sz=K.L*.05,sx=K.W*.22,fy=K.wr*.85,belt=Math.max(fy+.55,gb.min.y),b=new Bld(),seat=lin('#2a2a2c'),dash=lin('#1e1f21');
   for(const x of [sx,-sx]){box(b,x-.25,fy+.15,sz-.3,x+.25,fy+.42,sz+.22,seat);box(b,x-.25,fy+.42,sz-.32,x+.25,fy+1.05,sz-.2,seat);}   // seats
@@ -1345,10 +1346,16 @@ function cabinOf(K){if(K.cab)return K.cab;K.body.computeBoundingBox();K.glass.co
 function addCabin(c){if(c.type==='mrap'||c.cabin)return;const K=c.K,C=cabinOf(K);const m=new T.Mesh(C.geo,CABM);c.g.add(m);
   const w=new T.Mesh(WHEELG,SWM);w.position.set(C.sx,C.fy+.95,C.sz+.42);w.rotation.x=-.45;c.g.add(w);
   const bodyMat=c.g.children[0].material,dl=Math.min(1.1,K.L*.24),hz=C.sz+.55,pv=new T.Group();pv.position.set(C.side+.015,0,hz);
-  const pan=new T.Mesh(new T.BoxGeometry(.05,C.belt-C.fy,dl),bodyMat);pan.position.set(0,(C.fy+C.belt)/2,-dl/2);pan.castShadow=true;
-  const win=new T.Mesh(new T.BoxGeometry(.03,Math.max(.1,C.top-C.belt),dl*.92),GLASSM);win.position.set(0,(C.belt+C.top)/2,-dl/2);
-  pv.add(pan,win);c.cabin=m;   // fake swinging panel disabled: needs a car model with a real door opening
-  if(K.realDoor){c.g.add(pv);c.door=pv;c.doorA=0;c.doorOpen=false;}}
+  // driver door = its own group; the group's origin IS the front hinge, so rotation.y swings it open like a real door
+  const ph=C.belt-C.fy+.06,pan=new T.Mesh(new T.BoxGeometry(.07,ph,dl),bodyMat);pan.position.set(.02,C.fy-.03+ph/2,-dl/2);pan.castShadow=true;
+  const card=new T.Mesh(new T.BoxGeometry(.012,ph*.92,dl*.94),DOORCARDM);card.position.set(-.02,pan.position.y,-dl/2);   // inside trim
+  const wh=Math.max(.1,C.top-C.belt-.04),fr=new T.Mesh(new T.BoxGeometry(.05,wh+.06,.05),DOORFRM);fr.position.set(.01,C.belt+wh/2,-dl+.03);
+  const win=new T.Mesh(new T.BoxGeometry(.025,wh,dl*.9),GLASSM);win.position.set(.01,C.belt+wh/2,-dl*.5);
+  const hd=new T.Mesh(new T.BoxGeometry(.035,.04,.16),DOORFRM);hd.position.set(.06,C.belt-.12,-dl+.18);
+  const hm=new T.Object3D();hm.position.set(.12,C.belt-.12,-dl+.18);pv.add(pan,card,fr,win,hd,hm);
+  // dark opening + seat edge revealed when the panel swings away
+  const hole=new T.Mesh(new T.BoxGeometry(.02,ph+wh*.9,dl*.98),DOORHOLEM);hole.position.set(C.side-.005,C.fy-.03+(ph+wh*.9)/2,hz-dl/2);hole.visible=false;
+  c.g.add(pv,hole);c.cabin=m;c.door=pv;c.doorHole=hole;c.doorHandle=hm;c.doorA=0;c.doorTgt=0;}
 function mkCar(type,col){const K=KIT[type],g=new T.Group();
   const body=new T.Mesh(K.body,paint(col,K.matte));body.castShadow=true;g.add(body,new T.Mesh(K.glass,GLASSM),new T.Mesh(K.det,DETM));
   if(K.canopy){const m=new T.Mesh(K.canopy,pick(CANOPYM));m.castShadow=true;g.add(m);}
@@ -1810,7 +1817,7 @@ function playerUpdate(dt){
   if(actQ){actQ=false;if(PL.dead||PL.busy){}else if(PL.car){const c=PL.car;exitCar();if(!PL.car){PL.vx=PL.vz=0;PL.grounded=true;startExit(c);}}else if(FOCUS)FOCUS.act();else if(nearCar)startEnter(nearCar);}
   if(PL.seq){seqUpdate(dt);return;}
   const [jx,jy]=PL.dead||PL.busy?[0,0]:stick();
-  if(PL.car){jumpQ=false;const c=PL.car;carPhys(c,jy,-jx,dt);
+  if(PL.car){jumpQ=false;const c=PL.car;carPhys(c,c.startAfter?0:jy,-jx,dt);
     if(dragT>1.1&&Math.abs(c.v)>1.5){const ty=c.h+Math.PI;yaw+=angD(yaw,ty)*Math.min(1,dt*3.2);pitch+=(-.17-pitch)*Math.min(1,dt*2);}
     for(const p of peds){if(p.st==='down'||Math.abs(c.v)<3.5)continue;const fx=Math.sin(c.h),fz=Math.cos(c.h),dx=p.x-c.x,dz=p.z-c.z,al=dx*fx+dz*fz,lat=Math.abs(-dx*fz+dz*fx);
       if(Math.abs(al)<c.K.L/2+.3&&lat<c.K.W/2+.35)knock(p,c);
@@ -2065,7 +2072,9 @@ function update(dt){
   const idle=cars.filter(c=>c.ctrl==='none'&&!c.parked);if(idle.length>10){let far=null,fd=0;for(const c of idle){const d=hyp(c.x-PL.x,c.z-PL.z);if(d>fd){fd=d;far=c;}}if(far&&fd>60)removeCar(far);}
   // visuals
   lightT+=dt;const fl=(lightT*7|0)%2;
-  for(const c of cars){syncCar(c,dt);if(c.door){c.doorA+=((c.doorOpen?1:0)-c.doorA)*Math.min(1,dt*6);c.door.rotation.y=-1.15*c.doorA;}
+  for(const c of cars){syncCar(c,dt);if(c.door){const was=c.doorA,tg=c.doorTgt||0;c.doorA=tg>was?Math.min(tg,was+dt/.35):Math.max(tg,was-dt/.4);
+    const e=c.doorA*c.doorA*(3-2*c.doorA);c.door.rotation.y=-DOOR_MAX*e;if(c.doorHole)c.doorHole.visible=c.doorA>.02;
+    if(was===0&&c.doorA>0)doorSfx(0);if(was>0&&c.doorA===0){doorSfx(1);if(c.startAfter){c.startAfter=false;engineSfx();}}}
     if(c.lr&&(c.ctrl==='police'||(c.patrol&&c.ctrl==='ai')||(c===PL.car&&PL.sirenOn))){c.lr.material=fl?LRED:LOFF;c.lb.material=fl?LOFF:LBLUE;}else if(c.lr&&c===PL.car){c.lr.material=LOFF;c.lb.material=LOFF;}}
   if(!PL.car){plVisual(dt);PL.m.blob.visible=true;}else driveVisual(dt);
   dragT+=dt;
@@ -2172,18 +2181,34 @@ function carSeat(c){const f=[Math.sin(c.h),Math.cos(c.h)],L=[Math.cos(c.h),-Math
   return [c.x+f[0]*c.K.L*.05+L[0]*c.K.W*.22,c.z+f[1]*c.K.L*.05+L[1]*c.K.W*.22,L];}
 function startEnter(c){const A=CLIPS.enter;if(!A||!PL.m.hero||!A.hz){enterCar(c);return;}
   const [sx,sz,L]=carSeat(c),yaw=Math.atan2(-L[0],-L[1]),n=A.n-1,lx=A.hx[n],lz=A.hz[n],cc=Math.cos(yaw),sn=Math.sin(yaw);
-  PL.seq={type:'enter',car:c,t:0,sp:2.2,yaw,ox:sx-(lx*cc+lz*sn),oz:sz-(-lx*sn+lz*cc)};PL.busy=true;WPN.drawn=false;WPN.aim=false;PL.crouch=PL.prone=false;}
-function startExit(c){const A=CLIPS.exit;if(!A||!PL.m.hero||!A.hx)return;const [sx,sz]=carSeat(c);PL.seq={type:'exit',car:c,t:0,sp:2.2,yaw:c.h,ox:sx,oz:sz};PL.busy=true;}
+  PL.seq={type:'enter',car:c,t:0,sp:A.dur/1.0,yaw,ox:sx-(lx*cc+lz*sn),oz:sz-(-lx*sn+lz*cc)};PL.busy=true;WPN.drawn=false;WPN.aim=false;PL.crouch=PL.prone=false;}
+function startExit(c){const A=CLIPS.exit;if(!A||!PL.m.hero||!A.hx)return;const [sx,sz]=carSeat(c);PL.seq={type:'exit',car:c,t:0,sp:A.dur/1.0,yaw:c.h,ox:sx,oz:sz};c.doorTgt=1;PL.busy=true;}
+const DOOR_MAX=65*Math.PI/180;   // 65 degrees
+function doorSfx(close){if(!AC)return;if(close){thud(.32,1.9);blip(1400,.05,.04);}else{blip(900,.03,.05);thud(.08,2.6);}}   // latch click / "klak"
+function engineSfx(){if(!AC)return;thud(.18,.35);blip(70,.08,.5);blip(110,.05,.35);}
+const _v1=new T.Vector3(),_v2=new T.Vector3(),_v3=new T.Vector3(),_q1=new T.Quaternion(),_q2=new T.Quaternion();
+/* arm reaches the door handle: rotate the closer shoulder so the upper arm points at the handle (weight w) */
+function armToHandle(m,c,w){if(!c.doorHandle||w<=0||!m.B)return;m.g.updateMatrixWorld(true);c.doorHandle.getWorldPosition(_v3);
+  let best=null,bd=1e9;for(const sd of ['R','L']){const sh=m.B['shoulder_'+sd];if(!sh)continue;sh.getWorldPosition(_v1);const d=_v1.distanceTo(_v3);if(d<bd){bd=d;best=sd;}}
+  if(!best)return;const sh=m.B['shoulder_'+best],el=m.B['elbow_'+best];if(!el)return;
+  sh.getWorldPosition(_v1);el.getWorldPosition(_v2);_v2.sub(_v1).normalize();_v3.sub(_v1).normalize();
+  _q1.setFromUnitVectors(_v2,_v3);sh.getWorldQuaternion(_q2);_q2.premultiply(_q1);
+  const pq=new T.Quaternion();sh.parent.getWorldQuaternion(pq);_q2.premultiply(pq.invert());sh.quaternion.slerp(_q2,Math.min(1,w));
+  el.quaternion.slerp(new T.Quaternion(),Math.min(1,w)*.6);}   // straighten elbow toward the handle
 function seqUpdate(dt){const s=PL.seq,A=CLIPS[s.type];s.t+=dt;const tt=Math.min(A.dur-.001,s.t*s.sp),i=Math.min(A.n-1,Math.floor(tt*A.fps));
   const lx=A.hx[i],lz=A.hz[i],cc=Math.cos(s.yaw),sn=Math.sin(s.yaw);PL.x=s.ox+lx*cc+lz*sn;PL.z=s.oz-lx*sn+lz*cc;PL.y=groundY(PL.x,PL.z);
   PL.face=s.yaw;PL.vx=PL.vz=0;PL.moving=false;PL.speed=0;nearCar=null;FOCUS=null;
-  if(s.car){const fr=s.t*s.sp/A.dur;s.car.doorOpen=s.type==='enter'?fr>.08&&fr<.82:fr<.78;if(fr<.05&&s.type==='enter')thud(.06,2);}
-  if(s.t*s.sp>=A.dur-.05){PL.seq=null;PL.busy=false;if(s.car){s.car.doorOpen=false;thud(.12,1.4);}if(s.type==='enter'&&!s.car.dead)enterCar(s.car);}}
+  // Stage 1 (0-0.5 s): hand reaches handle at 0.15 s and pulls; door swings to 65 deg. Stage 2 (0.5-1.0 s): climb into the seat.
+  if(s.car&&s.type==='enter'&&s.t>=.15)s.car.doorTgt=1;
+  if(s.t>=1.0){PL.seq=null;PL.busy=false;const c=s.car;
+    if(c){c.doorTgt=0;if(s.type==='enter'&&!c.dead){c.startAfter=true;enterCar(c);}}}}   // Stage 3 (1.0-1.4 s): door shuts behind, klak, engine starts
 function driveVisual(dt){const m=PL.m,c=PL.car;if(!m.hero||!CLIPS.drive)return;const [sx,sz]=carSeat(c);
   m.g.visible=true;m.g.position.set(sx,c.y+c.K.wr*.85,sz);m.g.rotation.set(0,c.h,0);m.blob.visible=false;m.body.position.y=.92;clipPose(m,dt);}
 function clipPose(m,dt){if(!m.B)return;
   if(PL.seq||PL.car){const n=PL.seq?PL.seq.type:'drive',A=CLIPS[n];if(!A)return;if(CLIPN!==n){CLIPN=n;CLIPW=0;}CLIPW+=(1-CLIPW)*Math.min(1,dt*8);
-    const t=PL.seq?Math.min(A.dur*.999,PL.seq.t*PL.seq.sp):(performance.now()/1000)%A.dur;m.B.hips.position.y+=sampleClip(m,A,t,CLIPW)*CLIPW;return;}const fwd=PL.vx*Math.sin(PL.face)+PL.vz*Math.cos(PL.face);let st,up=null;
+    const t=PL.seq?Math.min(A.dur*.999,PL.seq.t*PL.seq.sp):(performance.now()/1000)%A.dur;m.B.hips.position.y+=sampleClip(m,A,t,CLIPW)*CLIPW;
+    if(PL.seq&&PL.seq.type==='enter'&&PL.seq.car){const q=PL.seq.t,w=q<.15?q/.15:q<.42?1:Math.max(0,1-(q-.42)/.15);try{armToHandle(m,PL.seq.car,w);}catch(e){}}
+    return;}const fwd=PL.vx*Math.sin(PL.face)+PL.vz*Math.cos(PL.face);let st,up=null;
   if(PL.prone)st=PL.moving?(fwd<-.1?'crawlback':'crawl'):'prone';
   else if(PL.crouchK>.5)st=PL.moving?'crouchwalk':'crouch';
   else if(WPN.reloadT>0&&WPN.drawn)st='reload';
