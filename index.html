@@ -903,16 +903,51 @@ function ghHouse(x0,z0,x1,z1,front,ch){const h=HOUSE_H,t=.16,Y0=.2,col=lin(pick(
   const cur=lin(pick(['#7a2f6b','#2f5fa8','#b0312a','#d9a321']));if(fN||fS){const zz=fN?z0-.02:z1+.02;box(sb,cx-dw,1.0,zz-.01,cx-dw+.35,2.15,zz+.01,cur);box(sb,cx+dw-.35,1.0,zz-.01,cx+dw,2.15,zz+.01,cur);}
   else{const xx=fW?x0-.02:x1+.02;box(sb,xx-.01,1.0,cz-dw,xx+.01,2.15,cz-dw+.35,cur);box(sb,xx-.01,1.0,cz+dw-.35,xx+.01,2.15,cz+dw,cur);}
   GHOUSES.push({gh:true,name:'Getho',label:'Kay nan getho a',in:{x0:ix0,z0:iz0,x1:ix1,z1:iz1},cx,cz,lightOn:true});}
+/* ---------- realistic garbage: knotted plastic bags, styrofoam food boxes, bottles, water sachets, cardboard, litter decals ---------- */
+let TRK=null;
+function trashKit(){if(TRK)return TRK;const bagG=[];for(let v=0;v<4;v++){const g=new T.SphereGeometry(1,12,9),p=g.attributes.position;
+    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=1+.16*Math.sin(x*7+v)*Math.cos(z*6-v)+.1*Math.sin(y*9+v*2)+RR(-.05,.05);p.setXYZ(i,x*n,(y<-.6?-.6:y)*n,z*n);}
+    g.computeVertexNormals();bagG.push(g);}
+  const bm=c=>new T.MeshStandardMaterial({color:c,roughness:.5,metalness:0,envMap:ENV,envMapIntensity:.18});
+  // styrofoam food box + litter decal textures
+  const [fc,fg]=cvs(64,64);fg.fillStyle='#f1efe8';fg.fillRect(0,0,64,64);grain(fg,64,64,600,.08);fg.fillStyle='rgba(150,110,50,.35)';fg.beginPath();fg.arc(RR(15,50),RR(15,50),12,0,7);fg.fill();
+  const [lc,lg]=cvs(512,512);lg.clearRect(0,0,512,512);{const gr=lg.createRadialGradient(256,256,30,256,256,250);gr.addColorStop(0,'rgba(35,28,20,.75)');gr.addColorStop(.7,'rgba(40,32,22,.45)');gr.addColorStop(1,'rgba(40,32,22,0)');lg.fillStyle=gr;lg.fillRect(0,0,512,512);}
+  for(let i=0;i<260;i++){const a=Math.random()*6.28,r=Math.pow(Math.random(),.7)*230,x=256+Math.cos(a)*r,y=256+Math.sin(a)*r;lg.save();lg.translate(x,y);lg.rotate(RR(0,3));
+    lg.fillStyle=PK(['#e9e6dc','#d6d0bf','#3a5a8a','#1b1b1b','#c9302c','#7a5a3a','#9bc4e2','#e8d36a','#2e6b3e','#ffffff']);const w=RR(4,16),h=RR(3,10);lg.globalAlpha=RR(.6,1);lg.fillRect(-w/2,-h/2,w,h);lg.restore();}
+  lg.globalAlpha=1;
+  TRK={bagG,bag:[bm('#0c0d0e'),bm('#0e0f11'),bm('#101113'),bm('#14243c'),bm('#a8a8a0'),bm('#1f2e19')],knot:new T.ConeGeometry(.12,.28,6),
+    foam:new T.MeshLambertMaterial({map:tex(fc)}),box:new T.BoxGeometry(.24,.07,.2),lid:new T.BoxGeometry(.24,.05,.2),
+    bottle:new T.CylinderGeometry(.04,.045,.28,8),bottleM:[new T.MeshStandardMaterial({color:'#bfe3f5',roughness:.15,transparent:true,opacity:.55,envMap:ENV}),new T.MeshStandardMaterial({color:'#4fa86a',roughness:.2,transparent:true,opacity:.6,envMap:ENV})],
+    sachet:new T.BoxGeometry(.18,.02,.12),sachetM:new T.MeshStandardMaterial({color:'#e6f2f8',roughness:.2,transparent:true,opacity:.7,envMap:ENV}),
+    card:new T.BoxGeometry(.6,.02,.45),cardM:new T.MeshLambertMaterial({color:'#9a7448'}),cardBox:new T.BoxGeometry(.45,.32,.35),
+    decal:new T.MeshLambertMaterial({map:tex(lc),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})};return TRK;}
+function garbagePile(x,z,s,y){const K=trashKit(),g=new T.Group(),Y=y||0,add=(geo,m,px,py,pz,rx,ry,rz,sc)=>{const o=new T.Mesh(geo,m);o.position.set(px,py,pz);o.rotation.set(rx||0,ry||0,rz||0);if(sc)o.scale.copy(sc);o.castShadow=true;g.add(o);return o;};
+  const d=new T.Mesh(new T.PlaneGeometry(4.2*s,4.2*s),K.decal);d.rotation.set(-Math.PI/2,0,RR(0,6));d.position.y=.02;g.add(d);
+  const nb=Math.round(RR(9,15)*s);for(let k=0;k<nb;k++){const a=RR(0,6.28),r=Math.pow(Math.random(),.6)*1.1*s,sz=RR(.26,.42),top=k>nb*.6?RR(.25,.45):0;
+    const b=add(PK(K.bagG),PK(K.bag),Math.cos(a)*r,sz*.6+top,Math.sin(a)*r,RR(-.3,.3),RR(0,6),RR(-.3,.3),new T.Vector3(sz,sz*RR(.7,1),sz*RR(.85,1.15)));
+    add(K.knot,b.material,b.position.x,b.position.y+sz*.85,b.position.z,RR(-.4,.4),0,RR(-.4,.4));}
+  for(let k=0;k<Math.round(10*s);k++){const a=RR(0,6.28),r=RR(.4,1.9)*s,px=Math.cos(a)*r,pz=Math.sin(a)*r,t=Math.random();
+    if(t<.3){add(K.box,K.foam,px,.04,pz,0,RR(0,6),RR(-.2,.2));add(K.lid,K.foam,px,.12,pz-.08,RR(-1.2,-.4),RR(0,6),0);}
+    else if(t<.55)add(K.bottle,PK(K.bottleM),px,.05,pz,Math.PI/2,RR(0,6),0);
+    else if(t<.8)add(K.sachet,K.sachetM,px,.015,pz,0,RR(0,6),RR(-.1,.1));
+    else if(t<.92)add(K.card,K.cardM,px,.02,pz,RR(-.1,.1),RR(0,6),RR(-.1,.1));else add(K.cardBox,K.cardM,px,.16,pz,RR(-.3,.3),RR(0,6),RR(-.5,.5));}
+  g.position.set(x,Y,z);scene.add(g);}
+function scatterLitter(x0,z0,x1,z1,n,y){const K=trashKit();for(let k=0;k<n;k++){const px=RR(x0,x1),pz=RR(z0,z1),t=Math.random();let o;
+  if(t<.35)o=new T.Mesh(K.bottle,PK(K.bottleM)),o.rotation.set(Math.PI/2,0,RR(0,6)),o.position.set(px,(y||0)+.05,pz);
+  else if(t<.65)o=new T.Mesh(K.sachet,K.sachetM),o.rotation.y=RR(0,6),o.position.set(px,(y||0)+.015,pz);
+  else if(t<.85)o=new T.Mesh(K.box,K.foam),o.rotation.y=RR(0,6),o.position.set(px,(y||0)+.04,pz);
+  else o=new T.Mesh(PK(K.bagG),PK(K.bag)),o.scale.setScalar(RR(.15,.25)),o.position.set(px,(y||0)+.12,pz);scene.add(o);}}
 /* ---------- ghetto street dressing: garbage piles, drainage ditch, laundry lines, mud ---------- */
 function ghStreet(b,ch){const sb=B('solid',ch),X0=b.x0,X1=b.x1,Z0=b.z0,Z1=b.z1;
-  const trash=(x,z)=>{for(let k=0;k<14;k++){const a=rnd(0,6.28),r=rnd(0,1.2);sb.addGeo(SPH,mtx(x+Math.cos(a)*r,.18+rnd(0,.25),z+Math.sin(a)*r,0,rnd(0,3),0,rnd(.18,.38),rnd(.12,.28),rnd(.18,.38)),lin(pick(['#1a1a1a','#2b2b2b','#3a5a8a','#d8d8d0','#7a4a2a','#2e6b3e','#c9302c'])));}
-    flat(B('paint',ch),x-1.8,z-1.8,x+1.8,z+1.8,.025,[0,0,1,1],lin('#2a241c'));addCirc(x,z,1.1);};
-  for(let k=0;k<6;k++){const sd=k%4,u=rnd(.15,.85);trash(sd<2?X0+(X1-X0)*u:sd===2?X0+.9:X1-.9,sd===0?Z0+.9:sd===1?Z1-.9:Z0+(Z1-Z0)*u);}
+  const trash=(x,z)=>{garbagePile(x,z,RR(1.1,1.5),0);addCirc(x,z,1.5);};
+  for(let k=0;k<7;k++){const sd=k%4,u=RR(.15,.85);trash(sd<2?X0+(X1-X0)*u:sd===2?X0+1:X1-1,sd===0?Z0+1:sd===1?Z1-1:Z0+(Z1-Z0)*u);}
+  scatterLitter(X0-5,Z0-5,X1+5,Z0+1,60,0);scatterLitter(X0-5,Z1-1,X1+5,Z1+5,40,0);scatterLitter(X0+3,Z0+3,X1-3,Z1-3,70,.2);
   // open drainage ditch with dark water along the north edge
-  box(sb,X0+2,0,Z0-.85,X1-2,.05,Z0-.35,lin('#3d3a33'));const wm=new T.Mesh(new T.PlaneGeometry(X1-X0-4,.4),new T.MeshStandardMaterial({color:'#1b211c',roughness:.08,metalness:.5,envMap:ENV,envMapIntensity:.6}));
-  wm.rotation.x=-Math.PI/2;wm.position.set((X0+X1)/2,.06,Z0-.6);scene.add(wm);
+  box(sb,X0+2,0,Z0-1.0,X1-2,.12,Z0-.88,lin('#6e6a60'));box(sb,X0+2,0,Z0-.42,X1-2,.12,Z0-.3,lin('#6e6a60'));   // channel kerbs
+  const wm=new T.Mesh(new T.PlaneGeometry(X1-X0-4,.46),new T.MeshStandardMaterial({color:'#262a1e',roughness:.12,metalness:.35,envMap:ENV,envMapIntensity:.5}));wm.rotation.x=-Math.PI/2;wm.position.set((X0+X1)/2,.05,Z0-.65);scene.add(wm);
+  scatterLitter(X0+2.5,Z0-.82,X1-2.5,Z0-.48,45,.04);
   // mud puddles
-  for(let k=0;k<8;k++){const p=new T.Mesh(new T.CircleGeometry(rnd(.6,1.6),16),new T.MeshStandardMaterial({color:'#2e2619',roughness:.15,metalness:.3,transparent:true,opacity:.75,depthWrite:false}));p.rotation.x=-Math.PI/2;p.scale.y=rnd(.5,1);
+  const PTX=puddleTex();for(let k=0;k<8;k++){const r=rnd(1.2,3),p=new T.Mesh(new T.PlaneGeometry(r,r),new T.MeshStandardMaterial({color:'#2b2418',roughness:.1,metalness:.35,envMap:ENV,envMapIntensity:.6,alphaMap:PTX,transparent:true,opacity:.85,depthWrite:false}));p.rotation.set(-Math.PI/2,0,rnd(0,6));p.scale.y=rnd(.5,1);
     p.position.set(rnd(X0+4,X1-4),.215,rnd(Z0+4,Z1-4));scene.add(p);}
   // discarded old furniture on the street corners
   propAdd('modeles/meb.json',X0+2.2,Z1-2.2,rnd(0,6),.75);propAdd('modeles/meb.json',X1-2.5,Z0+2.6,rnd(0,6),.75);}
@@ -1123,7 +1158,7 @@ function streetBits(b,ch){const sb=B('solid',ch),X0=b.x0+.7,X1=b.x1-.7,Z0=b.z0+.
     rects.push({x0:x-1,z0:z-.06,x1:x+1,z1:z+.06,h:1});}}
 function debris(b,ch){streetBits(b,ch);const sb=B('solid',ch),X0=b.x0+.55,X1=b.x1-.55,Z0=b.z0+.55,Z1=b.z1-.55,n=b.type==='ghetto'?7:b.type==='katye'?2:3;
   for(let i=0;i<n;i++){const sd=Math.random()*4|0,t=rnd(.12,.88);
-    trashPile(sb,sd<2?X0+(X1-X0)*t:sd===2?X0:X1,sd===0?Z0:sd===1?Z1:Z0+(Z1-Z0)*t);}}
+    garbagePile(sd<2?X0+(X1-X0)*t:sd===2?X0:X1,sd===0?Z0:sd===1?Z1:Z0+(Z1-Z0)*t,RR(.5,.75),.18);}}
 
 /* ================= SKETCHFAB PROPS (CC BY) =================
    kay_vye.json  "Old building (lowpoly)" – Fridqeir · bilding_fon.json "Buildings for background" – Fridqeir
