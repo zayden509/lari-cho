@@ -22,3 +22,9 @@ Jwèt la chèche fichye sa yo nan dosye sa a. Si yon fichye la, se li jwèt la j
 | `alet2.mp3` | Santral pou tout inite: gen yon aksidan machin sou wout prensipal la. Fè atansyon. |
 | `alet3.mp3` | Santral: yo siyale moun ame bò mache a. Pa pran risk. |
 | `alet4.mp3` | Santral pou inite trèz: tout bagay kalm. Kontinye patwouy ou. |
+
+## Vwa sitwayen yo (lè polis la tire bò kote yo)
+- sitwayen_1.mp3 … sitwayen_5.mp3 — gason: "Gade yon kaka! Poukisa w ap tire la a? Sa k fè w pa al bò kote bandi yo, w ap kapab?" (5 vèsyon)
+- sitwayen_6.mp3 — "Eyy ofisye! Pa tire sou moun inosan!"
+- sitwayen_7.mp3 — "Woy! Gade yon bagay! Al tire bandi yo non!"
+- sitwayen_f1.mp3 … sitwayen_f3.mp3 — fanm: "Bondye! Y ap tire!" / "Jezi! Kouri timoun yo, kouri!" / "Woy manman! Ofisye a fou!"
