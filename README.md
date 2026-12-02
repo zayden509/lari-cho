@@ -50,3 +50,6 @@ Pou ajoute yon nouvo objè: `INTER.push({house:H, x, z, r:1.2, label:()=>'...', 
 - Modèl 3D blende nwa a: [[Free] Armored Police Vehicle](https://sketchfab.com/3d-models/free-armored-police-vehicle-9aea4465dc974c728b6167eac5ffd22e) pa Roam_Man sou Sketchfab, lisans [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Nou redwi tekstil yo pou jwèt la ka mache sou telefòn.
 - "Swat Van" pa maregajavier (https://sketchfab.com/maregajavier) — CC BY 4.0 → modeles/swat_van.json
 - "Miscellaneous furniture - scaned assets" pa Léonard Doye / Leoskateman (https://sketchfab.com/leoskateman) — CC BY 4.0 → modeles/meb.json
+- "Table, Chair, Plastic" pa Mehdi Shahsavan (https://sketchfab.com/ahmagh2e) — CC BY 4.0 → modeles/tab_plastik.json
+- "Plastic Chair" pa Jazavac (https://sketchfab.com/Jazavac) — CC BY 4.0 → modeles/chez_plastik.json
+- "Amma Chair 01" pa jlva3d (https://sketchfab.com/jlva3d) — CC BY 4.0 → modeles/chez_amma.json

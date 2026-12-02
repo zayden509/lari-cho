@@ -317,7 +317,7 @@ const WH=new T.Color(1,1,1),ID=new T.Matrix4();
 
 /* ================= renderer ================= */
 const cv=$('c');let renderer;
-try{renderer=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});}catch(e){$('err').hidden=false;$('menu').hidden=true;return;}
+try{renderer=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});renderer.localClippingEnabled=true;}catch(e){$('err').hidden=false;$('menu').hidden=true;return;}
 let PR=Math.min(window.devicePixelRatio||1,TOUCH?1.3:1.5);renderer.setPixelRatio(PR);
 renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
@@ -805,7 +805,7 @@ function police(b,ch){const X0=b.x0+SW,X1=b.x1-SW,Z0=b.z0+SW,Z1=b.z1-SW,cx=(X0+X
   for(let k=0;k<4;k++)box(sb,cx+1.7,1.1+k*.05,dz+.2,cx+2.4,1.15+k*.05,dz+.6,lin(k%2?'#e4cf8f':'#d9c27c'));                   // dossiers
   for(const x of [cx-1.6,cx+.8]){box(sb,x,.18,dz+1.2,x+.5,.65,dz+1.7,lin('#333'));box(sb,x,.65,dz+1.6,x+.5,1.2,dz+1.7,lin('#333'));}
   box(sb,cx-2.5,.18,iz1-.5,cx+2.5,2.2,iz1-.05,lin('#7a5a3a'));for(let r=0;r<4;r++)for(let k=0;k<9;k++)box(sb,cx-2.35+k*.53,.35+r*.48,iz1-.45,cx-1.95+k*.53,.7+r*.48,iz1-.12,lin(pick(['#e4cf8f','#d9c27c','#c9302c','#2f6fd1'])));
-  for(let z=iz0+3.2;z<iz0+6;z+=1.4)box(sb,cx-6.7,.18,z,cx-6.2,.62,z+1.2,lin('#5a6b7a'));                                    // waiting bench
+  for(let z=iz0+3.4;z<iz0+6.5;z+=1.25){propAdd('modeles/chez_amma.json',cx-6.35,z,Math.PI/2,.0075,false,.18);rects.push({x0:cx-6.85,z0:z-.45,x1:cx-5.9,z1:z+.45,h:.9});}   // waiting-room chairs (CC BY jlva3d)
   // holding cells along the back of the left wing
   const cz0=iz1-4.4,cw=(cx-7.1-ix0)/3;
   for(let k=1;k<3;k++)wall(ix0+k*cw-.1,cz0,ix0+k*cw+.1,iz1,0,F,inn);
@@ -858,7 +858,10 @@ function ghetto(b,ch){const X0=b.x0+SW,X1=b.x1-SW,Z0=b.z0+SW,Z1=b.z1-SW,cx=(X0+X
   const nb=b.z0-3.2,wb=b.x0-3.2;for(const dx of [-4.5,-2,2,4.5])tires(cx+dx,nb,4);for(const dz of [-4.5,-2,2,4.5])tires(wb,cz+dz,4);
   b.smoke=[{x:cx,z:cz},{x:cx-2,z:nb},{x:wb,z:cz+2}];
   b.posts=[{x:cx-1,z:b.z0+1.2},{x:cx+1.2,z:b.z0+1.5},{x:cx,z:Z0+3},{x:b.x0+1.4,z:cz-1},{x:b.x0+1.2,z:cz+1.4},{x:X0+3,z:cz},{x:cx+3,z:cz+2.5},{x:cx-3,z:cz-2.6},{x:cx+2.5,z:cz-3},{x:cx-2.8,z:cz+3}];
-  b.wrecks=[{x:cx+7,z:nb,h:.4},{x:wb,z:cz-7.5,h:1.9}];ghStreet(b,ch);}
+  b.wrecks=[{x:cx+7,z:nb,h:.4},{x:wb,z:cz-7.5,h:1.9}];ghStreet(b,ch);
+  for(const [tx2,tz2] of [[cx+5.5,cz+5.5],[cx-5.5,cz-5.5],[cx+5.5,cz-5.2]]){if(!circFree(tx2,tz2,2)||rects.some(q=>tx2+1.8>q.x0&&tx2-1.8<q.x1&&tz2+1.8>q.z0&&tz2-1.8<q.z1))continue;
+    propAdd('modeles/tab_plastik.json',tx2,tz2,rnd(0,6),.0075,false,.2);rects.push({x0:tx2-.6,z0:tz2-.45,x1:tx2+.6,z1:tz2+.45,h:.8});addCirc(tx2,tz2,1.1);break;}
+  for(let k=0;k<6;k++){const x=rnd(X0+3,X1-3),z=rnd(Z0+3,Z1-3);if(!circFree(x,z,.8)||rects.some(q=>x+.5>q.x0&&x-.5<q.x1&&z+.5>q.z0&&z-.5<q.z1))continue;propAdd('modeles/chez_plastik.json',x,z,rnd(0,6),.01,false,.2);addCirc(x,z,.4);}}
 
 /* ---------- GHETTO HOUSES: enterable one-room cinder-block/tin homes with real interiors ---------- */
 const GHOUSES=[],GHTX={};
@@ -889,7 +892,7 @@ function ghHouse(x0,z0,x1,z1,front,ch){const h=HOUSE_H,t=.16,Y0=.2,col=lin(pick(
   // table, plastic chair, bucket, water jugs, charcoal stove
   const tx=cx+sx*-.2,tz=bz+sz*1.9;box(sb,tx-.4,Y0+.68,tz-.3,tx+.4,Y0+.72,tz+.3,lin('#7a5536'));for(const [a,b2] of [[-.36,-.26],[.36,-.26],[-.36,.26],[.36,.26]])box(sb,tx+a-.03,Y0,tz+b2-.03,tx+a+.03,Y0+.68,tz+b2+.03,lin('#5e4028'));
   rects.push({x0:tx-.42,z0:tz-.32,x1:tx+.42,z1:tz+.32,h:.75});
-  box(sb,tx+.6,Y0,tz-.2,tx+1.0,Y0+.42,tz+.2,lin('#e9e9e4'));box(sb,tx+.6,Y0+.42,tz+.15,tx+1.0,Y0+.85,tz+.2,lin('#e9e9e4'));
+  propAdd('modeles/chez_plastik.json',tx+.85,tz,Math.atan2(-1,0)+rnd(-.5,.5),.01,false,Y0);rects.push({x0:tx+.6,z0:tz-.28,x1:tx+1.1,z1:tz+.28,h:.8});
   sb.addGeo(CYL,mtx(tx-.2,Y0+.85,tz,0,0,0,.09,.25,.09),lin('#c9302c'));sb.addGeo(CYL,mtx(ix0+.4,Y0+.2,iz0+.5+Math.random(),0,0,0,.3,.4,.3),lin(pick(['#1d74c9','#16a35a','#e6a020'])));
   for(let k=0;k<3;k++)sb.addGeo(CYL,mtx(ix1-.35-k*.3,Y0+.22,iz0+.35,0,0,0,.13,.44,.13),lin('#d8e8f0'));
   sb.addGeo(CYL,mtx(ix0+.45,Y0+.18,iz1-.5,0,0,0,.25,.32,.25),lin('#2a2a2a'));
@@ -900,8 +903,6 @@ function ghHouse(x0,z0,x1,z1,front,ch){const h=HOUSE_H,t=.16,Y0=.2,col=lin(pick(
   const pm=new T.Mesh(new T.PlaneGeometry(.55,.78),new T.MeshLambertMaterial({map:ghPoster()}));if(fN||fS){pm.position.set(cx+rnd(-1,1),1.7,fN?iz1-.01:iz0+.01);pm.rotation.y=fN?Math.PI:0;}else{pm.position.set(fW?ix1-.01:ix0+.01,1.7,cz+rnd(-1,1));pm.rotation.y=fW?-Math.PI/2:Math.PI/2;}scene.add(pm);
   {const lz=fS?iz1-.35:iz0+.35;box(sb,ix0+.3,2.6,lz-.008,ix1-.3,2.615,lz+.008,lin('#333'));for(let k=0;k<4;k++){const x=ix0+.6+k*(ix1-ix0-1.4)/4;box(sb,x,2.15,lz-.015,x+.3,2.6,lz+.015,lin(pick(['#e63b2e','#1d74c9','#f2b81f','#ffffff','#16a35a','#e6a0c4'])));}}
   sb.addGeo(SPH,mtx(cx,h-.35,cz,0,0,0,.07),lin('#fff6c8'));box(sb,cx-.005,h-.3,cz-.005,cx+.005,h,cz+.005,lin('#111'));
-  const cur=lin(pick(['#7a2f6b','#2f5fa8','#b0312a','#d9a321']));if(fN||fS){const zz=fN?z0-.02:z1+.02;box(sb,cx-dw,1.0,zz-.01,cx-dw+.35,2.15,zz+.01,cur);box(sb,cx+dw-.35,1.0,zz-.01,cx+dw,2.15,zz+.01,cur);}
-  else{const xx=fW?x0-.02:x1+.02;box(sb,xx-.01,1.0,cz-dw,xx+.01,2.15,cz-dw+.35,cur);box(sb,xx-.01,1.0,cz+dw-.35,xx+.01,2.15,cz+dw,cur);}
   GHOUSES.push({gh:true,name:'Getho',label:'Kay nan getho a',in:{x0:ix0,z0:iz0,x1:ix1,z1:iz1},cx,cz,lightOn:true});}
 /* ---------- realistic garbage: knotted plastic bags, styrofoam food boxes, bottles, water sachets, cardboard, litter decals ---------- */
 let TRK=null;
@@ -1502,7 +1503,7 @@ function wheelBld(r,w,rimHex,style){const b=new Bld(),N=24,hw=w/2,rr=r*.66,T1=li
     Object.assign(K,{wr:.52,ww:.38,wx:.98,wf:1.85,wb:-1.75,L:5.8,W:2.3,cr:1.25,offs:[-1.85,0,1.85],maxV:28,acc:6.5,mass:2.8,wbase:3.6,camD:9.5,cop:true,heavy:true,matte:true,paint:'#5a5e62',rim:'#c3c6c9',rimStyle:'spoke'});});
 })();
 // black armored vehicle: real 3D model (falls back to the hand-built armored truck until it loads)
-KIT.swat=Object.assign({},KIT.tan,{type:'swat',L:4.85,W:2.2,cr:1.1,offs:[-1.5,0,1.5],wbase:3.0,camD:9,maxV:30,mass:2.6,paint:'#111214'});
+KIT.swat=Object.assign({},KIT.tan,{type:'swat',glbFlip:true,L:4.85,W:2.2,cr:1.1,offs:[-1.5,0,1.5],wbase:3.0,camD:9,maxV:30,mass:2.6,paint:'#111214'});
 KIT.mrap=Object.assign({},KIT.tan,{type:'mrap',L:6.2,W:2.55,cr:1.32,offs:[-2,0,2],wbase:3.9,camD:10.5,maxV:27,mass:3.2,paint:'#1b1c1e'});
 {const lr=new T.BoxGeometry(.5,.13,.28);lr.translate(-.28,3.27,.9);const lb=new T.BoxGeometry(.5,.13,.28);lb.translate(.28,3.27,.9);KIT.mrap.lr=lr;KIT.mrap.lb=lb;}
 const GLB={};
@@ -1526,10 +1527,12 @@ function bakeModel(root){root.updateMatrixWorld(true);const inv=new T.Matrix4().
     piv.add(bakeInto(root,new T.Matrix4().makeTranslation(-w.x,-w.y,-w.z).multiply(inv),o=>owner(o)===d));out.add(piv);}
   return out;}
 let GLBSTATE='ap chaje';function loadGLB(type,url){if(!T.GLTFLoader){GLBSTATE='erè';return;}try{new T.GLTFLoader().load(url,gl=>{GLBSTATE='pare';const model=bakeModel(gl.scene),box=new T.Box3().setFromObject(model),size=box.getSize(new T.Vector3()),k=KIT[type].L/size.z;
-    model.scale.setScalar(k);model.position.set(-(box.min.x+box.max.x)/2*k,-box.min.y*k,-(box.min.z+box.max.z)/2*k);GLB[type]=model;for(const c of cars)if(c.type===type)applyGLB(c);if(SHOW)setShowName();if(started)toast('Blende 3D a chaje!',2);},xhr=>{if(xhr&&xhr.total){GLBSTATE='ap chaje '+Math.round(xhr.loaded/xhr.total*100)+'%';if(SHOW)setShowName();}},()=>{GLBSTATE='erè';if(SHOW)setShowName();});}catch(e){GLBSTATE='erè';}}
+    model.scale.setScalar(k);model.position.set(-(box.min.x+box.max.x)/2*k,-box.min.y*k,-(box.min.z+box.max.z)/2*k);let mdl=model;
+    if(KIT[type].glbFlip){mdl=new T.Group();mdl.add(model);mdl.rotation.y=Math.PI;}mdl.updateMatrixWorld(true);GLB[type]=mdl;for(const c of cars)if(c.type===type)applyGLB(c);if(SHOW)setShowName();if(started)toast('Blende 3D a chaje!',2);},xhr=>{if(xhr&&xhr.total){GLBSTATE='ap chaje '+Math.round(xhr.loaded/xhr.total*100)+'%';if(SHOW)setShowName();}},()=>{GLBSTATE='erè';if(SHOW)setShowName();});}catch(e){GLBSTATE='erè';}}
 function applyGLB(c){const src=GLB[c.type];if(!src||c.glb)return;for(const ch of c.g.children)if(ch!==c.blob&&ch!==c.lr&&ch!==c.lb)ch.visible=false;c.glb=src.clone();c.g.add(c.glb);
   // driver door = the front door on the car's left (+x) side
   c.g.updateMatrixWorld(true);let best=null;for(const n of ['door_FL','door_FR']){const d=c.glb.getObjectByName(n);if(!d)continue;const p=new T.Vector3();d.getWorldPosition(p);c.g.worldToLocal(p);if(p.x>0)best=d;}
+  if(!best&&c.K.glbDoor!==false){try{addGlbDoor(c);}catch(e){console.warn('door',e);}}
   if(best){c.door=best;c.doorA=0;c.doorTgt=0;const bb=new T.Box3();best.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrix);bb.union(b);}});
     const hm=new T.Object3D();hm.position.set(bb.max.x+.05,bb.min.y+(bb.max.y-bb.min.y)*.55,Math.abs(bb.min.z)>Math.abs(bb.max.z)?bb.min.z+.25:bb.max.z-.25);best.add(hm);c.doorHandle=hm;}}
 const SEDAN_C=['#b8252c','#1f2f44','#e9ecef','#8a9096','#2763a8','#15806b','#c9561b','#5d3a7a','#d9b13a','#e9ecef'];
@@ -1565,8 +1568,31 @@ function addCabin(c){if(c.type==='mrap'||c.cabin)return;const K=c.K,C=cabinOf(K)
   const hd=new T.Mesh(new T.BoxGeometry(.035,.04,.16),DOORFRM);hd.position.set(.06,C.belt-.12,-dl+.18);
   const hm=new T.Object3D();hm.position.set(.12,C.belt-.12,-dl+.18);pv.add(pan,card,fr,win,hd,hm);
   // dark opening + seat edge revealed when the panel swings away
-  const hole=new T.Mesh(new T.BoxGeometry(.02,ph+wh*.9,dl*.98),DOORHOLEM);hole.position.set(C.side-.005,C.fy-.03+(ph+wh*.9)/2,hz-dl/2);hole.visible=false;
-  c.g.add(pv,hole);c.cabin=m;c.door=pv;c.doorHole=hole;c.doorHandle=hm;c.doorA=0;c.doorTgt=0;}
+  c.g.add(pv);c.cabin=m;c.door=pv;c.doorHandle=hm;c.doorA=0;c.doorTgt=0;
+  doorClip(c,{x0:C.side-.32,x1:C.side+.35,y0:C.fy-.03,y1:C.belt+wh+.02,z0:hz-dl,z1:hz});}
+/* real door opening: every shell mesh of this car gets 6 clipping planes (intersection = a box) around the door,
+   so when the panel swings away you look INTO the cabin (seats, dash, wheel) instead of at a painted side */
+const _cm=new T.Matrix4();
+function doorClip(c,b){const P=(x,y,z,k)=>new T.Plane(new T.Vector3(x,y,z),k);
+  c.clipLocal=[P(-1,0,0,b.x0),P(1,0,0,-b.x1),P(0,-1,0,b.y0),P(0,1,0,-b.y1),P(0,0,-1,b.z0),P(0,0,1,-b.z1)];c.clipPlanes=c.clipLocal.map(p=>p.clone());
+  const skip=new Set([c.blob,c.lr,c.lb,c.cabin,c.cabWheel]);const doMesh=o=>{if(!o.isMesh||skip.has(o))return;for(let p=o;p;p=p.parent)if(p===c.door)return;
+    const mm=Array.isArray(o.material)?o.material.map(x=>x.clone()):o.material.clone();for(const x of [].concat(mm)){x.clippingPlanes=c.clipPlanes;x.clipIntersection=true;x.side=T.DoubleSide;}o.material=mm;};
+  if(c.glb)c.glb.traverse(doMesh);else for(const o of c.g.children)doMesh(o);c.clipT=0;}
+function clipUpdate(c){if(!c.clipPlanes)return;c.g.updateMatrixWorld();for(let i=0;i<6;i++)c.clipPlanes[i].copy(c.clipLocal[i]).applyMatrix4(c.g.matrixWorld);}
+/* glTF vehicles that come as ONE mesh (SWAT van): add a hinged driver door panel + simple cab interior + opening */
+function addGlbDoor(c){const K=c.K,bb=new T.Box3().setFromObject(GLB[c.type]),side=bb.max.x,H=bb.max.y,dl=1.05,hz=bb.max.z-.9,y0=K.wr*1.2,y1=H*.8,belt=y0+(y1-y0)*.55;
+  const pv=new T.Group();pv.position.set(side+.01,0,hz);const pm=paint(K.paint||'#15161a',true);
+  const pan=new T.Mesh(new T.BoxGeometry(.07,belt-y0,dl),pm);pan.position.set(.02,(y0+belt)/2,-dl/2);pan.castShadow=true;
+  const card=new T.Mesh(new T.BoxGeometry(.012,(belt-y0)*.92,dl*.94),DOORCARDM);card.position.set(-.02,pan.position.y,-dl/2);
+  const fr=new T.Mesh(new T.BoxGeometry(.06,y1-belt,.06),pm);fr.position.set(.01,(belt+y1)/2,-dl+.03);
+  const win=new T.Mesh(new T.BoxGeometry(.025,y1-belt-.06,dl*.9),GLASSM);win.position.set(.01,(belt+y1)/2,-dl*.5);
+  const hd=new T.Mesh(new T.BoxGeometry(.035,.04,.16),DOORFRM);hd.position.set(.06,belt-.12,-dl+.18);const hm=new T.Object3D();hm.position.set(.12,belt-.12,-dl+.18);
+  pv.add(pan,card,fr,win,hd,hm);c.g.add(pv);c.door=pv;c.doorHandle=hm;c.doorA=0;c.doorTgt=0;
+  const S=c.driverSeatOffset||seatOf(K),ib=new Bld(),seat=lin('#2a2a2c'),dash=lin('#1e1f21');   // seats + dashboard + wheel behind the opening
+  for(const x of [S.x,-S.x]){box(ib,x-.27,S.y+.1,S.z-.3,x+.27,S.y+.4,S.z+.25,seat);box(ib,x-.27,S.y+.4,S.z-.34,x+.27,S.y+1.1,S.z-.2,seat);}
+  box(ib,-K.W*.42,S.y+.55,S.z+.75,K.W*.42,S.y+.85,S.z+1.15,dash);const cab=new T.Mesh(ib.build(),CABM);c.g.add(cab);c.cabin=cab;
+  const w=new T.Mesh(WHEELG,SWM);w.position.set(S.x,S.y+1.0,S.z+.55);w.rotation.x=-.45;c.g.add(w);c.cabWheel=w;
+  doorClip(c,{x0:side-.4,x1:side+.35,y0,y1:y1+.02,z0:hz-dl,z1:hz});}
 function mkCar(type,col){const K=KIT[type],g=new T.Group();
   const body=new T.Mesh(K.body,paint(col,K.matte));body.castShadow=true;g.add(body,new T.Mesh(K.glass,GLASSM),new T.Mesh(K.det,DETM));
   if(K.canopy){const m=new T.Mesh(K.canopy,pick(CANOPYM));m.castShadow=true;g.add(m);}
@@ -2336,8 +2362,8 @@ function update(dt){
   const idle=cars.filter(c=>c.ctrl==='none'&&!c.parked);if(idle.length>10){let far=null,fd=0;for(const c of idle){const d=hyp(c.x-PL.x,c.z-PL.z);if(d>fd){fd=d;far=c;}}if(far&&fd>60)removeCar(far);}
   // visuals
   lightT+=dt;const fl=(lightT*7|0)%2;
-  for(const c of cars){syncCar(c,dt);if(c.door){const was=c.doorA,tg=c.doorTgt||0;c.doorA=tg>was?Math.min(tg,was+dt/.35):Math.max(tg,was-dt/.4);
-    const e=c.doorA*c.doorA*(3-2*c.doorA);c.door.rotation.y=-DOOR_MAX*e;if(c.doorHole)c.doorHole.visible=c.doorA>.02;
+  for(const c of cars){syncCar(c,dt);if(c.clipPlanes&&(c.doorA>0||c===PL.car||hyp(c.x-cam.position.x,c.z-cam.position.z)<40))clipUpdate(c);if(c.door){const was=c.doorA,tg=c.doorTgt||0;c.doorA=tg>was?Math.min(tg,was+dt/.35):Math.max(tg,was-dt/.4);
+    const e=c.doorA*c.doorA*(3-2*c.doorA);c.door.rotation.y=-DOOR_MAX*e;
     if(was===0&&c.doorA>0)doorSfx(0);if(was>0&&c.doorA===0){doorSfx(1);if(c.startAfter){c.startAfter=false;engineSfx();}}}
     if(c.lr&&(c.ctrl==='police'||(c.patrol&&c.ctrl==='ai')||(c===PL.car&&PL.sirenOn))){c.lr.material=fl?LRED:LOFF;c.lb.material=fl?LOFF:LBLUE;}else if(c.lr&&c===PL.car){c.lr.material=LOFF;c.lb.material=LOFF;}}
   if(!PL.car){if(PL.m.g.scale.x!==1)PL.m.g.scale.setScalar(1);plVisual(dt);PL.m.blob.visible=true;}else driveVisual(dt);
