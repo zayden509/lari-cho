@@ -70,3 +70,4 @@ Pou ajoute yon nouvo objè: `INTER.push({house:H, x, z, r:1.2, label:()=>'...', 
 - "Silverado 2020" pa brayaj691 (https://sketchfab.com/brayaj691) — CC BY 4.0 → modeles/silverado.json (redwi)
 - "Modern Desk Setup – Game Ready" pa mandeeprao10576 (https://sketchfab.com/mandeeprao10576) — CC BY 4.0 → modeles/biwo.json (redwi)
 - "Office Chair" pa projectkaizen (https://sketchfab.com/project_kaizen) — CC BY 4.0 → modeles/chez_biwo.json (redwi)
+- "Weapon Pack of 10/100 Part 10" pa OBUR Games (https://sketchfab.com/OburGames) — CC BY 4.0 → modeles/zam.json
