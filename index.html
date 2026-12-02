@@ -611,6 +611,7 @@ function plaza(b,ch){const X0=b.x0+SW,X1=b.x1-SW,Z0=b.z0+SW,Z1=b.z1-SW,cx=(X0+X1
   addCirc(cx,cz,4.8);
   for(let q=0;q<4;q++){const sx=q&1?1:-1,sz=q&2?1:-1;for(let k=0;k<3;k++){const x=cx+sx*rnd(6,16),z=cz+sz*rnd(6,16);if(circFree(x,z,3))mango(x,z,ch);}
     for(let k=0;k<2;k++){const bx=cx+sx*rnd(5,15),bz=cz+sz*2.9;box(B('solid',ch),bx-1,.2,bz-.25,bx+1,.65,bz+.25,lin('#7a5536'));}}
+  if(b.type==='plaza')busStop(cx-9,b.z0+1.4,0);
   if(b.type==='plaza'){const x=cx+9,z=cz-9;B('solid',ch).addGeo(CYL,mtx(x,.6,z,0,0,0,2.2,.9,2.2),lin('#d9d2c2'));B('solid',ch).addGeo(CYL,mtx(x,1.3,z,0,0,0,.35,1.6,.35),lin('#d9d2c2'));addCirc(x,z,2.3);}
 }
 
@@ -1063,6 +1064,7 @@ function komes(b,ch){const X0=b.x0+SW,X1=b.x1-SW,Z0=b.z0+SW,Z1=b.z1-SW;flat(B('s
     for(const [tx,tz] of [[R.ix0+3.2,R.iz0+3.4],[R.ix1-3.2,R.iz0+3.4]]){propAdd('modeles/tab_plastik.json',tx,tz,0,.0062,false,.2);rects.push({x0:tx-.55,z0:tz-.4,x1:tx+.55,z1:tz+.4,h:.8});
       for(const [ax,az,f] of [[-1.05,0,Math.PI/2],[1.05,0,-Math.PI/2],[0,-.95,0],[0,.95,Math.PI]])seatAdd(tx+ax,tz+az,f,.62);}
     for(let k=0;k<3;k++){const A=artCanvas(k*2+1),m=new T.Mesh(new T.PlaneGeometry(1.0,.75),new T.MeshLambertMaterial({map:A.t}));m.position.set(R.ix0+.02,1.9,R.iz0+2+k*2.4);m.rotation.y=Math.PI/2;scene.add(m);}
+    propAdd('modeles/salon.json#SM_Cozy_Plant_v2',R.ix0+.5,R.iz1-.5,0,1.1,false,.21);propAdd('modeles/salon.json#SM_Cozy_Plant_v1',R.ix1-.5,R.iz0+.6,0,1.1,false,.21);
     WAITRESS={home:{x:cx,z:R.iz1-1.25},front:R.iz1-2.25,t:0,plate:null,R};
     setTimeout(()=>{try{const o=femPerson();o.shirt='#c8191e';const m=mkHuman(o);const ap=new T.Mesh(new T.BoxGeometry(.4,.55,.05),lam({color:'#f4f1ea'}));ap.position.set(0,.85,.17);m.g.add(ap);
       m.g.position.set(cx,.2,R.iz1-1.25);m.g.rotation.y=Math.PI;WAITRESS.m=m;}catch(e){console.warn(e);}},0);
@@ -1113,6 +1115,12 @@ function komes(b,ch){const X0=b.x0+SW,X1=b.x1-SW,Z0=b.z0+SW,Z1=b.z1-SW;flat(B('s
     for(const x of [cx-2,cx+2])box(sb,x-.06,.2,Z1+.6,x+.06,3.2,Z1+.72,lin('#4a3a2a'));{const m=new T.Mesh(new T.PlaneGeometry(4.4,1.1),new T.MeshLambertMaterial({map:sg,side:T.DoubleSide}));m.position.set(cx,2.6,Z1+.66);scene.add(m);}}
 }
 /* ---------- seats (context action CHITA) ---------- */
+/* living-room pieces (CC BY PolyOne Studio) in the back corners of each family house */
+function houseDeco(H){const r=H.in,back=H.face==='n'?'s':H.face==='s'?'n':H.face==='w'?'e':'w',bz=back==='s'?r.z1-.45:back==='n'?r.z0+.45:null,bx=back==='e'?r.x1-.45:back==='w'?r.x0+.45:null;
+  const A=bx!=null?[bx,r.z0+.5]:[r.x0+.5,bz],B2=bx!=null?[bx,r.z1-.5]:[r.x1-.5,bz];
+  propAdd('modeles/salon.json#SM_Cozy_Plant_v1',A[0],A[1],RR(0,6),1,false,.19);propAdd('modeles/salon.json#SM_Cozy_Lamp_v2',B2[0],B2[1],0,1,false,.19);addCirc(A[0],A[1],.3);addCirc(B2[0],B2[1],.25);}
+function busStop(x,z,ry){propAdd('modeles/abri.json',x,z,ry+Math.PI,4,false,null);const c=Math.cos(ry),s=Math.sin(ry);   // open side faces the road
+  for(const d of [-.8,.8])seatAdd(x+c*d+s*.25,z-s*d+c*.25,ry+Math.PI,.72);}
 function seatAdd(x,z,face,y){INTER.push({any:true,x,z,r:1.1,label:()=>PL.sit?'Leve':'Chita',btn:()=>PL.sit?'LEVE':'CHITA',act:()=>{if(PL.sit){PL.sit=null;return;}PL.sit={x,z,face,y};PL.x=x;PL.z=z;PL.face=face;PL.vx=PL.vz=0;WPN.drawn=false;WPN.aim=false;}});}
 /* ---------- menu UI + buying + eat/drink ---------- */
 function openMenu(title,items){$('menuT').textContent=title;const L=$('menuL');L.innerHTML='';
@@ -1300,7 +1308,8 @@ function bidonvil(b,ch){const X0=b.x0+SW,X1=b.x1-SW,Z0=b.z0+SW,Z1=b.z1-SW,cx=(X0
     m.position.copy(a.clone().add(c).multiplyScalar(.5).add(new T.Vector3(0,-.35,0)));m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());scene.add(m);}
   // big puddles of dirty water in the lane
   for(let k=0;k<4;k++)muddy(cx+rnd(-1.4,1.4),rnd(Z0+3,Z1-3),rnd(1.6,2.6),.215);
-  scatterLitter(cx-2,Z0,cx+2,Z1,80,.2);}
+  scatterLitter(cx-2,Z0,cx+2,Z1,80,.2);busStop(cx+9,b.z0+1.4,0);
+  propAdd('modeles/kawotchou3.json',X1-4,Z1-4,RR(0,6),.6,false,.2);addCirc(X1-4,Z1-4,1.8);}
 function rezidans(b,ch){const X0=b.x0+SW,X1=b.x1-SW,Z0=b.z0+SW,Z1=b.z1-SW,sb=B('solid',ch),pb=B('plain',ch);
   flat(B('dirt',ch),X0,Z0,X1,Z1,.2,[0,0,4,4],WH);
   const cols=['#f0b6c4','#f4e1a1','#bfe0d0','#f2c9a0'];let k=0;
@@ -1322,7 +1331,7 @@ function rezidans(b,ch){const X0=b.x0+SW,X1=b.x1-SW,Z0=b.z0+SW,Z1=b.z1-SW,sb=B('
   // trees along the street + parked car + wires (photo: residential street from above)
   for(let x=X0+3;x<X1;x+=9){mango(x,(Z0+Z1)/2,ch);}
   for(let x=X0+5;x<X1;x+=12){const z=(Z0+Z1)/2+3;}
-  b.parkSpots=[{x:X0+12,z:b.z0-2.5,h:Math.PI/2}];}
+  busStop(X0+30,b.z0+1.4,0);b.parkSpots=[{x:X0+12,z:b.z0-2.5,h:Math.PI/2}];}
 /* muddy-water puddle on the street (splashes when walked / driven through) */
 let MUDM=null;function muddy(x,z,r,y){if(!MUDM)MUDM=new T.MeshStandardMaterial({color:'#3a3022',roughness:.06,metalness:.45,envMap:ENV,envMapIntensity:.7,alphaMap:puddleTex(),transparent:true,opacity:.92,depthWrite:false});
   const p=new T.Mesh(new T.PlaneGeometry(r*2.2,r*2.2),MUDM);p.rotation.set(-Math.PI/2,0,RR(0,6));p.scale.y=RR(.6,1);p.position.set(x,(y||0)+.012,z);scene.add(p);PUDDLES.push({x,z,r:r*.75,mud:true});}
@@ -1353,7 +1362,7 @@ function plasStati(b,ch){const X0=b.x0+SW,X1=b.x1-SW,Z0=b.z0+SW,Z1=b.z1-SW,cx=(X
   for(const [x,z] of [[X0+2,Z0+2],[X1-2,Z0+2],[X0+2,Z1-2],[cx-8,cz],[cx+8,cz]])palm(x,z);
   for(const [x,z,r] of [[cx-6,cz-3,0],[cx+6,cz-3,0],[cx-6,cz+5,Math.PI],[cx+6,cz+5,Math.PI]])bench(x,z,r,ch);
   for(const [x,z] of [[cx-5,cz-5],[cx+5,cz-5],[cx-5,cz+5],[cx+5,cz+5]])lampPost(x,z,ch);
-  b.label='Plas Libète';}
+  busStop(cx+9,b.z1-1.4,Math.PI);b.label='Plas Libète';}
 function plasKyosk(b,ch){const X0=b.x0+SW,X1=b.x1-SW,Z0=b.z0+SW,Z1=b.z1-SW,cx=(X0+X1)/2,cz=(Z0+Z1)/2,sb=B('solid',ch);
   flat(B('grass',ch),X0,Z0,X1,Z1,.2,[0,0,(X1-X0)/4,(Z1-Z0)/4],WH);
   // round central plaza with a patterned fountain, curving paths
@@ -1526,7 +1535,7 @@ function katye(b,ch){const X0=b.x0+SW,X1=b.x1-SW,Z0=b.z0+SW,Z1=b.z1-SW;
   const hw=13,hd=10;let k=0;
   for(const [x0,face] of [[X0+1,'n'],[X1-1-hw,'n'],[X0+1,'s'],[X1-1-hw,'s']]){const z0=face==='n'?Z0:Z1-hd;
     HOUSES.push(house({x0,z0,x1:x0+hw,z1:z0+hd,face,col:lin(cols[k]),shut:shut[k],doorC:doorC[k],name:RES_NAMES[HOUSES.length%RES_NAMES.length],tin:HOUSES.length%3!==1,galri:HOUSES.length%2===0,
-      sofa:pick(['#8a2a2a','#2f4f7a','#5a6b3a']),rug:pick(['#c9302c','#1d74c9','#d9a321']),blanket:pick(['#c9302c','#2f6fd1','#16a35a','#e6a0c4'])},ch));k++;}
+      sofa:pick(['#8a2a2a','#2f4f7a','#5a6b3a']),rug:pick(['#c9302c','#1d74c9','#d9a321']),blanket:pick(['#c9302c','#2f6fd1','#16a35a','#e6a0c4'])},ch));houseDeco(HOUSES[HOUSES.length-1]);k++;}
   // shared courtyard: mango trees, a palm, a clothesline with laundry
   mango(X0+20,Z0+20,ch);mango(X0+7,Z0+20,ch);palm(X0+33,Z0+17);propAdd('modeles/konpos.json',X0+14,Z0+26,RR(0,6),.7,false,.19);addCirc(X0+14,Z0+26,1.3);
   const sb=B('solid',ch);for(const x of [X0+26,X0+35]){sb.addGeo(CYL6,mtx(x,1.2,Z0+24,0,0,0,.06,2.2,.06),lin('#6b5a46'));addCirc(x,Z0+24,.15);}
@@ -1625,11 +1634,13 @@ function debris(b,ch){streetBits(b,ch);const sb=B('solid',ch),X0=b.x0+.55,X1=b.x
    blok.json     "Concrete block" – ThomasE. Textures shrunk for phones. Placed by footprint, baked once, cloned. */
 const PROPS=[];
 function propAdd(url,x,z,ry,s,solid,y){let P=PROPS.find(p=>p.url===url);if(!P)PROPS.push(P={url,items:[]});P.items.push({x,z,ry,s,solid,y});}
-function loadProps(){if(!T.GLTFLoader)return;for(const P of PROPS)new T.GLTFLoader().load(P.url,g=>{try{g.scene.updateMatrixWorld(true);
-  const src=bakeInto(g.scene,new T.Matrix4().copy(g.scene.matrixWorld).invert(),()=>true),bb=new T.Box3().setFromObject(src),c=bb.getCenter(new T.Vector3());
+const GLTFC={};function gltfOnce(u,cb){if(!GLTFC[u]){GLTFC[u]={q:[]};new T.GLTFLoader().load(u,g=>{GLTFC[u].g=g;for(const f of GLTFC[u].q)f(g);});}if(GLTFC[u].g)cb(GLTFC[u].g);else GLTFC[u].q.push(cb);}
+function loadProps(){if(!T.GLTFLoader)return;for(const P of PROPS){const [file,node]=P.url.split('#');gltfOnce(file,g=>{try{g.scene.updateMatrixWorld(true);const root=node?g.scene.getObjectByName(node):null;if(node&&!root)return;
+  const under=o=>{for(let p=o;p;p=p.parent)if(p===root)return true;return false;};
+  const src=bakeInto(g.scene,new T.Matrix4().copy(g.scene.matrixWorld).invert(),node?under:()=>true),bb=new T.Box3().setFromObject(src),c=bb.getCenter(new T.Vector3());
   src.traverse(o=>{if(o.isMesh){o.receiveShadow=true;if(o.material.map)o.material.map.anisotropy=4;}});
   for(const it of P.items){const m=src.clone(),cs=Math.cos(it.ry),sn=Math.sin(it.ry),ox=c.x*it.s,oz=c.z*it.s;
-    m.scale.setScalar(it.s);m.rotation.y=it.ry;m.position.set(it.x-(ox*cs+oz*sn),(it.y!=null?it.y:groundY(it.x,it.z))-bb.min.y*it.s,it.z-(-ox*sn+oz*cs));scene.add(m);}}catch(e){console.warn('prop',P.url,e);}});}
+    m.scale.setScalar(it.s);m.rotation.y=it.ry;m.position.set(it.x-(ox*cs+oz*sn),(it.y!=null?it.y:groundY(it.x,it.z))-bb.min.y*it.s,it.z-(-ox*sn+oz*cs));scene.add(m);}}catch(e){console.warn('prop',P.url,e);}});}}
 // block of weathered 2-storey buildings (one in each corner) around a dusty yard
 function vye(b,ch){const X0=b.x0+SW,X1=b.x1-SW,Z0=b.z0+SW,Z1=b.z1-SW,H=9.2,S=1.05,h=4.6*S;
   flat(B('dirt',ch),X0,Z0,X1,Z1,.19,[0,0,(X1-X0)/6,(Z1-Z0)/6],WH);

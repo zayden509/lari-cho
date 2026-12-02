@@ -63,3 +63,6 @@ Pou ajoute yon nouvo objè: `INTER.push({house:H, x, z, r:1.2, label:()=>'...', 
 - "Crates and boxes at the back of an Asian store" pa Alben Tan (https://sketchfab.com/albentan2012) — CC BY 4.0 → modeles/kes.json (redwi)
 - "Lawn composter box #RCearthday" pa matousekfoto (https://sketchfab.com/matousekfoto) — CC BY 4.0 → modeles/konpos.json (redwi)
 - "1987 Nissan Be-1 BK10" pa SIU Car Garage (https://sketchfab.com/Game_mode) — **CC BY-NC 4.0 (pa pou vann)** → modeles/nissan.json
+- "Indian Yatri Pratikshalaya 3D Model" pa kinggop134 (https://sketchfab.com/kinggop134) — CC BY 4.0 → modeles/abri.json (estasyon bis)
+- "Free Pack – Cozy Living Room" pa PolyOne Studio (https://sketchfab.com/polyone) — CC BY 4.0 → modeles/salon.json
+- "Pile of Old Tires" (2) pa orphanrtg (https://sketchfab.com/orphanrtg) — CC BY 4.0 → modeles/kawotchou3.json (redwi)
