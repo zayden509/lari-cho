@@ -28,3 +28,8 @@ Jwèt la chèche fichye sa yo nan dosye sa a. Si yon fichye la, se li jwèt la j
 - sitwayen_6.mp3 — "Eyy ofisye! Pa tire sou moun inosan!"
 - sitwayen_7.mp3 — "Woy! Gade yon bagay! Al tire bandi yo non!"
 - sitwayen_f1.mp3 … sitwayen_f3.mp3 — fanm: "Bondye! Y ap tire!" / "Jezi! Kouri timoun yo, kouri!" / "Woy manman! Ofisye a fou!"
+
+## Santral (vwa fi) — nouvo
+- dispatch_alert1.mp3 — "Santral pou tout inite nan zòn Dèlma, nou gen yon siyalman sou yon zak k ap fèt toupre plas piblik la. Tout patwouy ki pi pre a, entèvni imedyatman."
+- dispatch_alert2.mp3 — "Atansyon inite PNH, gen sispèk ki ame ki rantre kache nan ti kay nan katye a. Fè vijilans, pran prekosyon nou."
+- dispatch_success.mp3 — "Bon travay ofisye, zòn nan sou kontwòl. Ou mèt tounen nan komisarya a pou w pran pwochen lòd yo."

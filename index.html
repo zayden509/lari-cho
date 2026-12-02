@@ -341,7 +341,7 @@ addEventListener('resize',resize);addEventListener('orientationchange',()=>setTi
 const gX=ev=>ROT?vw-ev.clientY:ev.clientX,gY=ev=>ROT?ev.clientX:ev.clientY;
 function gRectC(el){const r=el.getBoundingClientRect(),sx=r.left+r.width/2,sy=r.top+r.height/2;return ROT?[vw-sy,sx]:[sx,sy];}
 scene.add(new T.HemisphereLight(lin('#d4e8ff'),lin('#8c7650'),.78));
-const sun=new T.DirectionalLight(lin('#ffe9c6'),1.75);   // warm tropical sunsun.castShadow=true;
+const sun=new T.DirectionalLight(lin('#ffe9c6'),1.75);sun.castShadow=true;   // warm tropical sun
 sun.shadow.mapSize.set(TOUCH?1024:2048,TOUCH?1024:2048);
 {const s=sun.shadow.camera,e=TOUCH?45:60;s.left=-e;s.right=e;s.top=e;s.bottom=-e;   // tighter frustum on phones = sharper shadows from a smaller map
  s.near=10;s.far=300;s.updateProjectionMatrix();}
@@ -516,8 +516,9 @@ function box(b,x0,y0,z0,x1,y1,z1,col,us,bot){const r={x0,z0,x1,z1};
 const BL=new Map();
 function B(name,ch){const k=name+'|'+(ch==null?-1:ch);let b=BL.get(k);if(!b){b=new Bld();b.name=name;BL.set(k,b);}return b;}
 const lam=(o)=>new T.MeshLambertMaterial(Object.assign({vertexColors:true},o));
+const pbr=(map,bs,r)=>new T.MeshStandardMaterial({vertexColors:true,map,bumpMap:map,bumpScale:bs,roughness:r,metalness:0});   // relief from the texture itself (cracks, pebbles, block joints)
 const ENV=ENVF();
-const MAT={graf:lam({map:TX.graf,alphaTest:.4,polygonOffset:true,polygonOffsetFactor:-2}),prison:lam({map:TX.prison,alphaTest:.5}),prisonSide:lam({map:TX.prisonSide}),awning:lam({map:TX.awning,side:T.DoubleSide}),puddle:new T.MeshStandardMaterial({vertexColors:true,color:lin('#3b4246'),roughness:.05,metalness:.7,envMap:ENV,polygonOffset:true,polygonOffsetFactor:-1}),gnd:lam({map:TX.gnd}),up:lam({map:TX.up}),plain:lam({map:TX.plain}),roof:lam({map:TX.roof}),side:lam({map:TX.side}),
+const MAT={graf:lam({map:TX.graf,alphaTest:.4,polygonOffset:true,polygonOffsetFactor:-2}),prison:lam({map:TX.prison,alphaTest:.5}),prisonSide:lam({map:TX.prisonSide}),awning:lam({map:TX.awning,side:T.DoubleSide}),puddle:new T.MeshStandardMaterial({vertexColors:true,color:lin('#3b4246'),roughness:.05,metalness:.7,envMap:ENV,polygonOffset:true,polygonOffsetFactor:-1}),gnd:lam({map:TX.gnd}),up:lam({map:TX.up}),plain:pbr(TX.plain,.035,.93),roof:lam({map:TX.roof}),side:pbr(TX.side,.03,.9),
   grass:lam({map:TX.grass}),dirt:lam({map:TX.dirt}),tin:lam({map:TX.tin,side:T.DoubleSide}),rail:lam({map:TX.rail,alphaTest:.5,side:T.DoubleSide}),
   sign:lam({map:TX.sign}),paint:lam({}),solid:lam({}),leaf:lam({side:T.DoubleSide}),hill:lam({}),far:lam({map:TX.plain}),fartin:lam({map:TX.tin})};
 const NOCAST=new Set(['graf','puddle','side','grass','dirt','paint','hill','far','fartin','sign']);
@@ -1748,7 +1749,7 @@ function hillH(x,z){const r=hyp(x,z),a=Math.atan2(z,x);
   const sand=new T.Mesh(new T.RingGeometry(311,345,40,1,Math.PI-.95,1.9),new T.MeshLambertMaterial({color:lin('#d8c79a')}));sand.rotation.x=-Math.PI/2;sand.position.y=-.45;scene.add(sand);
   const sea=new T.Mesh(new T.PlaneGeometry(5000,5000),new T.MeshPhongMaterial({color:lin('#2b7a93'),shininess:80,specular:lin('#9cc4cc')}));sea.rotation.x=-Math.PI/2;sea.position.y=-1.1;scene.add(sea);
   const at=TX.asph;at.repeat.set(2*HALF/16,2*HALF/16);
-  const road=new T.Mesh(new T.PlaneGeometry(2*HALF,2*HALF),new T.MeshLambertMaterial({map:at}));road.rotation.x=-Math.PI/2;road.receiveShadow=true;scene.add(road);
+  const road=new T.Mesh(new T.PlaneGeometry(2*HALF,2*HALF),new T.MeshStandardMaterial({map:at,bumpMap:at,bumpScale:.045,roughness:.88,metalness:0}));road.rotation.x=-Math.PI/2;road.receiveShadow=true;scene.add(road);
 })();
 const sky=new T.Mesh(new T.SphereGeometry(1500,32,16),new T.MeshBasicMaterial({map:TX.sky,side:T.BackSide,fog:false,depthWrite:false}));scene.add(sky);
 
@@ -2421,9 +2422,12 @@ const RADIO_LINES={
   entev_ok:'Zòn nan an sekirite. Bèl travay, ofisye.',
   fail:'Misyon an echwe. Retounen nan patwouy.',
   sivil:'Santral: ofisye, ou tire sou yon sivil! Sispann tire touswit!',
-  blese:'Santral: ofisye blese! Chèche yon kote pou kache.'};
+  blese:'Santral: ofisye blese! Chèche yon kote pou kache.',
+  dispatch_alert1:'Santral pou tout inite nan zòn Dèlma, nou gen yon siyalman sou yon zak k ap fèt toupre plas piblik la. Tout patwouy ki pi pre a, entèvni imedyatman.',
+  dispatch_alert2:'Atansyon inite PNH, gen sispèk ki ame ki rantre kache nan ti kay nan katye a. Fè vijilans, pran prekosyon nou.',
+  dispatch_success:'Bon travay ofisye, zòn nan sou kontwòl. Ou mèt tounen nan komisarya a pou w pran pwochen lòd yo.'};
 let RQ=[],RBUSY=false,RVOICE=true;
-function radioSay(id){if(!RADIO_LINES[id]||RQ.some(q=>q.id===id))return;RQ.push({id,txt:RADIO_LINES[id]});if(!RBUSY)radioNext();}
+function radioSay(id){if(/_ok$/.test(id))id='dispatch_success';if(!RADIO_LINES[id]||RQ.some(q=>q.id===id))return;if(id==='patwouy'||id==='sove')setTimeout(()=>radioSay('dispatch_alert1'),200);if(id==='entev')setTimeout(()=>radioSay('dispatch_alert2'),200);RQ.push({id,txt:RADIO_LINES[id]});if(!RBUSY)radioNext();}
 function radioNext(){const it=RQ.shift();if(!it){RBUSY=false;$('radio').classList.remove('on');return;}RBUSY=true;
   $('rTxt').textContent=it.txt;$('radio').classList.add('on');radioChirp(1);
   const dur=Math.max(2800,it.txt.length*70);let ended=false;
@@ -2572,6 +2576,9 @@ function trafficAI(c,dt){const a=c.ai,to=[a.i+a.d[0],a.j+a.d[1]];let tx,tz,vd=a.
     if(d<4){a.ph='turn';}}
   if(a.ph==='turn'){const E=laneEntry(to[0],to[1],a.nd);tx=E.x;tz=E.z;vd=Math.min(vd,(a.nd[0]===a.d[0]&&a.nd[1]===a.d[1])?a.vd:5.5);
     if(hyp(tx-c.x,tz-c.z)<4){a.i=to[0];a.j=to[1];a.d=a.nd;a.nd=nextDir(a.i+a.d[0],a.j+a.d[1],a.d);a.ph='seg';const X=laneExit(a.i+a.d[0],a.j+a.d[1],a.d);tx=X.x;tz=X.z;}}
+  if(PL.car&&PL.sirenOn&&PL.car!==c){const fx=Math.sin(c.h),fz=Math.cos(c.h),dx=PL.car.x-c.x,dz=PL.car.z-c.z,back=-(dx*fx+dz*fz),side=Math.abs(dx*fz-dz*fx);
+    if(back>0&&back<32&&side<6){a.pull=2.5;}}   // emergency vehicle behind: pull over
+  if(a.pull>0){a.pull-=dt;tx+=-Math.cos(c.h)*2.4;tz+=Math.sin(c.h)*2.4;vd=Math.min(vd,1.5);}
   const hd=Math.atan2(tx-c.x,tz-c.z),df=angD(c.h,hd);
   const ob=obstacleAhead(c,14);if(ob<14){vd=Math.min(vd,Math.max(0,(ob-5.5)*1.3));}
   if(ob<9&&c.v<1.5){c.blockT+=dt;a.hk-=dt;if(a.hk<=0&&c.blockT>1.2){a.hk=rnd(2.5,6);const d=hyp(c.x-cam.position.x,c.z-cam.position.z);beep(.07*Math.max(0,1-d/60),rnd(.15,.4),rnd(330,420));}}
@@ -3144,7 +3151,8 @@ function civReact(){const now=performance.now()/1000;if(now<civCD)return;let bes
   setTimeout(()=>{voxPlay(f,vol);notify(fem?'FANM NAN LARI A':'SITWAYEN','"'+lines[i]+'"',3.4);},350);}
 function alertArea(x,z,r){for(const p of peds){if(p.st==='down')continue;const d=hyp(p.x-x,p.z-z);if(d>r)continue;if(p.gang)p.hostT=Math.max(p.hostT||0,15);
   else{p.fleeT=rnd(7,11);if(p.st!=='panic'){p.st='panic';p.pt=-rnd(0,.25);p.src={x,z};p.cower=d<14&&Math.random()<.35;p.spd2=p.child?4.2:rnd(4.6,5.8);}else p.src={x,z};}}}
-function gunSfx(v){if(!AC||v<.02)return;try{const t=AC.currentTime;
+function gunSfx(v,echo){if(!AC||v<.02)return;if(echo!==false&&!PL.inside)for(const [dl,k] of [[.18,.32],[.42,.16],[.75,.07]])setTimeout(()=>gunSfx(v*k,false),dl*1000);   // street echo off the buildings
+  try{const t=AC.currentTime;
   const s=AC.createBufferSource();s.buffer=NBF;s.playbackRate.value=1.3;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=2800;const g=AC.createGain();
   g.gain.setValueAtTime(.5*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);s.connect(f).connect(g).connect(AC.destination);s.start(t);
   const o=AC.createOscillator(),g2=AC.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.16);
@@ -3256,7 +3264,7 @@ function chatter(v){if(!NBF)return;for(let i=0;i<5;i++)setTimeout(()=>{try{const
   f.type='bandpass';f.frequency.value=rnd(700,1500);f.Q.value=2;const g=AC.createGain();g.gain.value=.04*v;s.connect(f).connect(g).connect(AC.destination);s.start();s.stop(AC.currentTime+rnd(.08,.18));}catch(e){}},i*rnd(90,200));}
 function moto(v){oscSweep('sawtooth',[[0,70],[1.2,115],[2.6,60]],.03*v,520);}
 function ambUpdate(dt){if(!AC)return;ambInit();if(!AMB)return;let near=0;for(const p of peds)if(Math.abs(p.x-PL.x)<25&&Math.abs(p.z-PL.z)<25)near++;
-  const busy=Math.min(1,near/12),t=AC.currentTime;AMB.g.gain.setTargetAtTime(started?(PL.inside?.01:.026)+busy*.02:0,t,.5);
+  const busy=Math.min(1,near/12),t=AC.currentTime;AMB.g.gain.setTargetAtTime(started?((PL.inside?.01:.026)+busy*.02)*(RBUSY?.3:1):0,t,.5);   // ducking while the dispatcher talks
   ambT-=dt;if(ambT<=0&&started){ambT=rnd(3,8);const r=Math.random(),v=PL.inside?.4:1;if(r<.3)farHorn(v);else if(r<.48)rooster(v);else if(r<.78)chatter(v*(.3+busy));else moto(v);}
   if(!PL.car&&PL.moving&&PL.grounded){const ph=Math.sin(PL.walk);if((ph>0)!==(stepPh>0))thud((PL.run?.07:PL.prone?.02:.04)*(PL.crouch?.6:1),PL.inside?3:2.3);stepPh=ph;}}
 
