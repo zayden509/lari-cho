@@ -58,3 +58,8 @@ Pou ajoute yon nouvo objè: `INTER.push({house:H, x, z, r:1.2, label:()=>'...', 
 - "Pile" pa xammurapi88 (https://sketchfab.com/xammurapi88) — CC BY 4.0 → modeles/fatra_pil.json (redwi)
 - "Pile of Scrap Metal, tools, rubbish, garbage" pa Cathouse (https://sketchfab.com/Cathouse) — CC BY 4.0 → modeles/fatra_metal.json (redwi)
 - "Tires trash heap - low poly from scan" pa boat_dfk (https://sketchfab.com/boat_dfk) — CC BY 4.0 → modeles/kawotchou.json (redwi)
+- "Plastic Barrel" pa Mehdi Shahsavan (https://sketchfab.com/ahmagh2e) — CC BY 4.0 → modeles/barik.json (redwi)
+- "Pile of Old Tires" pa orphanrtg (https://sketchfab.com/orphanrtg) — CC BY 4.0 → modeles/kawotchou2.json (redwi)
+- "Crates and boxes at the back of an Asian store" pa Alben Tan (https://sketchfab.com/albentan2012) — CC BY 4.0 → modeles/kes.json (redwi)
+- "Lawn composter box #RCearthday" pa matousekfoto (https://sketchfab.com/matousekfoto) — CC BY 4.0 → modeles/konpos.json (redwi)
+- "1987 Nissan Be-1 BK10" pa SIU Car Garage (https://sketchfab.com/Game_mode) — **CC BY-NC 4.0 (pa pou vann)** → modeles/nissan.json
