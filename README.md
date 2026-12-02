@@ -66,3 +66,7 @@ Pou ajoute yon nouvo objè: `INTER.push({house:H, x, z, r:1.2, label:()=>'...', 
 - "Indian Yatri Pratikshalaya 3D Model" pa kinggop134 (https://sketchfab.com/kinggop134) — CC BY 4.0 → modeles/abri.json (estasyon bis)
 - "Free Pack – Cozy Living Room" pa PolyOne Studio (https://sketchfab.com/polyone) — CC BY 4.0 → modeles/salon.json
 - "Pile of Old Tires" (2) pa orphanrtg (https://sketchfab.com/orphanrtg) — CC BY 4.0 → modeles/kawotchou3.json (redwi)
+- "2021 Volkswagen Jetta" pa Ddiaz Design (https://sketchfab.com/ddiaz-design) — **CC BY-NC-SA 4.0 (pa pou vann; si w pataje jwèt la, menm lisans)** → modeles/jetta.json (redwi)
+- "Silverado 2020" pa brayaj691 (https://sketchfab.com/brayaj691) — CC BY 4.0 → modeles/silverado.json (redwi)
+- "Modern Desk Setup – Game Ready" pa mandeeprao10576 (https://sketchfab.com/mandeeprao10576) — CC BY 4.0 → modeles/biwo.json (redwi)
+- "Office Chair" pa projectkaizen (https://sketchfab.com/project_kaizen) — CC BY 4.0 → modeles/chez_biwo.json (redwi)
