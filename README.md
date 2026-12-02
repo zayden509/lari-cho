@@ -53,3 +53,8 @@ Pou ajoute yon nouvo objè: `INTER.push({house:H, x, z, r:1.2, label:()=>'...', 
 - "Table, Chair, Plastic" pa Mehdi Shahsavan (https://sketchfab.com/ahmagh2e) — CC BY 4.0 → modeles/tab_plastik.json
 - "Plastic Chair" pa Jazavac (https://sketchfab.com/Jazavac) — CC BY 4.0 → modeles/chez_plastik.json
 - "Amma Chair 01" pa jlva3d (https://sketchfab.com/jlva3d) — CC BY 4.0 → modeles/chez_amma.json
+- "Trash / Garbage 002 3D Scan" pa Alben Tan (https://sketchfab.com/albentan2012) — CC BY 4.0 → modeles/fatra_scan.json (redwi)
+- "Pile of garbage in low poly" pa vicente betoret ferrero (https://sketchfab.com/deathcow) — CC BY 4.0 → modeles/fatra_lowpoly.json
+- "Pile" pa xammurapi88 (https://sketchfab.com/xammurapi88) — CC BY 4.0 → modeles/fatra_pil.json (redwi)
+- "Pile of Scrap Metal, tools, rubbish, garbage" pa Cathouse (https://sketchfab.com/Cathouse) — CC BY 4.0 → modeles/fatra_metal.json (redwi)
+- "Tires trash heap - low poly from scan" pa boat_dfk (https://sketchfab.com/boat_dfk) — CC BY 4.0 → modeles/kawotchou.json (redwi)
