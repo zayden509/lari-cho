@@ -1886,16 +1886,18 @@ function doorClip(c,b){const P=(x,y,z,k)=>new T.Plane(new T.Vector3(x,y,z),k);
   const skip=new Set([c.blob,c.lr,c.lb,c.cabin,c.cabWheel]);const doMesh=o=>{if(!o.isMesh||skip.has(o))return;for(let p=o;p;p=p.parent)if(p===c.door)return;
     const mm=Array.isArray(o.material)?o.material.map(x=>x.clone()):o.material.clone();for(const x of [].concat(mm)){x.clippingPlanes=c.clipPlanes;x.clipIntersection=true;x.side=T.DoubleSide;}o.material=mm;};
   if(c.glb)c.glb.traverse(doMesh);else for(const o of c.g.children)doMesh(o);c.clipT=0;}
-function clipUpdate(c){if(!c.clipPlanes)return;c.g.updateMatrixWorld();for(let i=0;i<6;i++)c.clipPlanes[i].copy(c.clipLocal[i]).applyMatrix4(c.g.matrixWorld);}
+function clipUpdate(c){if(!c.clipPlanes)return;c.g.updateMatrixWorld();for(let i=0;i<6;i++)c.clipPlanes[i].copy(c.clipLocal[i]).applyMatrix4(c.g.matrixWorld);
+  if(c.doorPlanes&&c.door){c.door.updateMatrixWorld();for(let i=0;i<6;i++)c.doorPlanes[i].copy(c.doorLocal[i]).applyMatrix4(c.door.matrixWorld);}}
 /* glTF vehicles that come as ONE mesh (SWAT van): add a hinged driver door panel + simple cab interior + opening */
 function addGlbDoor(c){const K=c.K,bb=new T.Box3().setFromObject(GLB[c.type]),side=bb.max.x,H=bb.max.y,dl=1.05,hz=bb.max.z-.9,y0=K.wr*1.2,y1=H*.8,belt=y0+(y1-y0)*.55;
-  const pv=new T.Group();pv.position.set(side+.01,0,hz);const pm=paint(K.paint||'#15161a',true);
-  const pan=new T.Mesh(new T.BoxGeometry(.07,belt-y0,dl),pm);pan.position.set(.02,(y0+belt)/2,-dl/2);pan.castShadow=true;
-  const card=new T.Mesh(new T.BoxGeometry(.012,(belt-y0)*.92,dl*.94),DOORCARDM);card.position.set(-.02,pan.position.y,-dl/2);
-  const fr=new T.Mesh(new T.BoxGeometry(.06,y1-belt,.06),pm);fr.position.set(.01,(belt+y1)/2,-dl+.03);
-  const win=new T.Mesh(new T.BoxGeometry(.025,y1-belt-.06,dl*.9),GLASSM);win.position.set(.01,(belt+y1)/2,-dl*.5);
-  const hd=new T.Mesh(new T.BoxGeometry(.035,.04,.16),DOORFRM);hd.position.set(.06,belt-.12,-dl+.18);const hm=new T.Object3D();hm.position.set(.12,belt-.12,-dl+.18);
-  pv.add(pan,card,fr,win,hd,hm);c.g.add(pv);c.door=pv;c.doorHandle=hm;c.doorA=0;c.doorTgt=0;
+  // the door IS the model's own door: a copy of the vehicle cut down (clipping box) to just the door slice, hung on a hinge pivot,
+  // while the body gets the matching hole — so it looks exactly like the original door, as on the black armoured car
+  const pv=new T.Group();pv.position.set(side+.01,0,hz);c.g.add(pv);const dc=c.glb.clone();dc.position.copy(c.glb.position).sub(pv.position);pv.add(dc);
+  const P=(x,y,z,k)=>new T.Plane(new T.Vector3(x,y,z),k),bx0=-.42,bx1=.36;
+  c.doorLocal=[P(1,0,0,-bx0),P(-1,0,0,bx1),P(0,1,0,-y0),P(0,-1,0,y1+.02),P(0,0,1,dl),P(0,0,-1,0)];c.doorPlanes=c.doorLocal.map(p=>p.clone());
+  dc.traverse(o=>{if(!o.isMesh)return;const mm=Array.isArray(o.material)?o.material.map(x=>x.clone()):o.material.clone();for(const x of [].concat(mm)){x.clippingPlanes=c.doorPlanes;x.clipIntersection=false;x.side=T.DoubleSide;}o.material=mm;o.castShadow=false;});
+  const hm=new T.Object3D();hm.position.set(.12,belt-.12,-dl+.18);
+  pv.add(hm);c.door=pv;c.doorHandle=hm;c.doorA=0;c.doorTgt=0;
   const S=c.driverSeatOffset||seatOf(K),ib=new Bld(),seat=lin('#2a2a2c'),dash=lin('#1e1f21');   // seats + dashboard + wheel behind the opening
   for(const x of [S.x,-S.x]){box(ib,x-.27,S.y+.1,S.z-.3,x+.27,S.y+.4,S.z+.25,seat);box(ib,x-.27,S.y+.4,S.z-.34,x+.27,S.y+1.1,S.z-.2,seat);}
   box(ib,-K.W*.42,S.y+.55,S.z+.75,K.W*.42,S.y+.85,S.z+1.15,dash);const cab=new T.Mesh(ib.build(),CABM);c.g.add(cab);c.cabin=cab;
@@ -2678,7 +2680,7 @@ function update(dt){
   const idle=cars.filter(c=>c.ctrl==='none'&&!c.parked);if(idle.length>10){let far=null,fd=0;for(const c of idle){const d=hyp(c.x-PL.x,c.z-PL.z);if(d>fd){fd=d;far=c;}}if(far&&fd>60)removeCar(far);}
   // visuals
   lightT+=dt;const fl=(lightT*7|0)%2;
-  for(const c of cars){syncCar(c,dt);if(c.clipPlanes&&(c.doorA>0||c===PL.car||hyp(c.x-cam.position.x,c.z-cam.position.z)<40))clipUpdate(c);if(c.door){const was=c.doorA,tg=c.doorTgt||0;c.doorA=tg>was?Math.min(tg,was+dt/.35):Math.max(tg,was-dt/.4);
+  for(const c of cars){syncCar(c,dt);if(c.clipPlanes&&(c.doorA>0||c===PL.car||hyp(c.x-cam.position.x,c.z-cam.position.z)<80))clipUpdate(c);if(c.door){const was=c.doorA,tg=c.doorTgt||0;c.doorA=tg>was?Math.min(tg,was+dt/.35):Math.max(tg,was-dt/.4);
     const e=c.doorA*c.doorA*(3-2*c.doorA);c.door.rotation.y=-DOOR_MAX*e;
     if(was===0&&c.doorA>0)carDoorSfx(0);if(was>0&&c.doorA===0){carDoorSfx(1);if(c.startAfter){c.startAfter=false;engineSfx();}}}
     if(c.lr&&(c.ctrl==='police'||(c.patrol&&c.ctrl==='ai')||(c===PL.car&&PL.sirenOn))){c.lr.material=fl?LRED:LOFF;c.lb.material=fl?LOFF:LBLUE;}else if(c.lr&&c===PL.car){c.lr.material=LOFF;c.lb.material=LOFF;}}
