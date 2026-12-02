@@ -915,7 +915,11 @@ function police(b,ch){const X0=b.x0+SW,X1=b.x1-SW,Z0=b.z0+SW,Z1=b.z1-SW,cx=(X0+X
   sb.addGeo(CYL,mtx(cx+6.6,U+.35,iz0+.3,0,0,0,.09,.6,.09),lin('#c8191e'));box(sb,cx-1.2,U,iz0+.2,cx-.8,U+1.1,iz0+.6,lin('#e8e8e8'));sb.addGeo(CYL,mtx(cx-1,U+1.3,iz0+.4,0,0,0,.14,.4,.14),lin('#7fb7e0'));
   /* --- ground floor life: reception officer, cell guard, armory guard, prisoners --- */
   propAdd('modeles/chez_biwo.json',cx-1.35,dz+1.5,Math.PI,.5,false,.2);staffAdd('seat',cx-1.35,.65,dz+1.42,Math.PI,{officer:true});
-  propAdd('modeles/biwo.json',cx+4.6,iz0+8.2,Math.PI/2,.36,false,.2);propAdd('modeles/chez_biwo.json',cx+3.6,iz0+8.2,-Math.PI/2,.5,false,.2);rects.push({x0:cx+4.2,z0:iz0+7.4,x1:cx+5.0,z1:iz0+9.0,h:1.2,lv:0});
+  propAdd('modeles/biwo.json',cx+2.2,iz0+3.4,Math.PI,.36,false,.2);propAdd('modeles/chez_biwo.json',cx+2.2,iz0+3.4+.95,0,.5,false,.2);rects.push({x0:cx+2.2-.85,z0:iz0+3.4-.45,x1:cx+2.2+.85,z1:iz0+3.4+.45,h:1.2,lv:0});staffAdd('seat',cx+2.2,.68,iz0+3.4+1.0,Math.PI,{officer:true});
+  propAdd('modeles/biwo.json',cx+4.6,iz0+3.4,Math.PI,.36,false,.2);propAdd('modeles/chez_biwo.json',cx+4.6,iz0+3.4+.95,0,.5,false,.2);rects.push({x0:cx+4.6-.85,z0:iz0+3.4-.45,x1:cx+4.6+.85,z1:iz0+3.4+.45,h:1.2,lv:0});staffAdd('seat',cx+4.6,.68,iz0+3.4+1.0,Math.PI,{officer:true});
+  propAdd('modeles/biwo.json',cx+2.2,iz0+7.6,Math.PI,.36,false,.2);propAdd('modeles/chez_biwo.json',cx+2.2,iz0+7.6+.95,0,.5,false,.2);rects.push({x0:cx+2.2-.85,z0:iz0+7.6-.45,x1:cx+2.2+.85,z1:iz0+7.6+.45,h:1.2,lv:0});staffAdd('seat',cx+2.2,.68,iz0+7.6+1.0,Math.PI,{officer:true});
+  propAdd('modeles/biwo.json',cx+4.6,iz0+7.6,Math.PI,.36,false,.2);propAdd('modeles/chez_biwo.json',cx+4.6,iz0+8.55,0,.5,false,.2);rects.push({x0:cx+3.75,z0:iz0+7.15,x1:cx+5.45,z1:iz0+8.05,h:1.2,lv:0});   // investigators' desks (lobby)
+  {const ox=(ix0+cx-6.35)/2;propAdd('modeles/biwo.json',ix0+1.2,cz2+2.0,Math.PI/2,.36,false,U);propAdd('modeles/chez_biwo.json',ix0+2.2,cz2+2.0,-Math.PI/2,.5,false,U);rects.push({x0:ix0+.4,z0:cz2+1.2,x1:ix0+1.6,z1:cz2+2.8,h:U+1.2,lv:1});}
   {const r0=cx+7.4;for(const z of [cz2+1.6,cz2+3.6]){propAdd('modeles/biwo.json',r0+.55,z,Math.PI/2,.36,false,U);propAdd('modeles/chez_biwo.json',r0+1.5,z,-Math.PI/2,.5,false,U);rects.push({x0:r0+.1,z0:z-.8,x1:r0+1.0,z1:z+.8,h:U+1.2,lv:1});}}
   propAdd('modeles/biwo.json',cx-1.4,cz2+4.4,-Math.PI/2,.36,false,U);propAdd('modeles/chez_biwo.json',cx-2.4,cz2+4.4,Math.PI/2,.5,false,U);rects.push({x0:cx-1.8,z0:cz2+3.6,x1:cx-1.0,z1:cz2+5.2,h:U+1.2,lv:1});
   staffAdd('stand',(ix0+cx-7.1)/2,.2,cz0-1.4,0,{});
