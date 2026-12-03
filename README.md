@@ -75,5 +75,5 @@ Pou ajoute yon nouvo objè: `INTER.push({house:H, x, z, r:1.2, label:()=>'...', 
 - "balaclava" pa local.yany (https://sketchfab.com/local.yany) — CC BY 4.0 → modeles/kagoul.json (kagoul + demi-mask koupe ladan l)
 - "Ukrainian M998 Humvee pickup", "Pickup (ZU-23-2)", "Malaysian Mitsubishi L200" pa 42manako (https://sketchfab.com/42manako) — **CC BY-NC 4.0 (pa pou vann)** → modeles/humvee.json, teknikal.json, l200.json (machin lame; logo Ikrenyen yo kache)
 - "Nissan 4x4" pa Futurealiti (https://sketchfab.com/futurealiti) — CC BY 4.0 → modeles/nisan4x4.json (redwi)
-- "2022 Toyota Hilux" pa BHP3D (https://sketchfab.com/BHP3D) — CC BY 4.0 → modeles/hilux.json (redwi anpil: 982k → 50k triyang)
+- "2022 Toyota Hilux" pa BHP3D (https://sketchfab.com/BHP3D) — CC BY 4.0 → modeles/hilux.json (redwi anpil: 982k → 25k triyang)
 - "1978 Chevrolet Blazer K5 Cheyenne" pa Ddiaz Design (https://sketchfab.com/ddiaz-design) — **CC BY-NC-SA 4.0 (pa pou vann; menm lisans si w pataje)** → modeles/blazer.json
